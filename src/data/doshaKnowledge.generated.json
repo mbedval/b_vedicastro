@@ -1,0 +1,1643 @@
+{
+  "version": "1.0.0",
+  "kaalSarpVariants": [
+    {
+      "rahuHouse": 1,
+      "ketuHouse": 7,
+      "name": "Anant",
+      "focus": "Self-image, vitality, and partnership balance"
+    },
+    {
+      "rahuHouse": 2,
+      "ketuHouse": 8,
+      "name": "Kulik",
+      "focus": "Finances, speech, savings, and family harmony"
+    },
+    {
+      "rahuHouse": 3,
+      "ketuHouse": 9,
+      "name": "Vasuki",
+      "focus": "Courage, siblings, initiative, and self-reliance"
+    },
+    {
+      "rahuHouse": 4,
+      "ketuHouse": 10,
+      "name": "Shankhapal",
+      "focus": "Domestic peace, home, mother, and career stability"
+    },
+    {
+      "rahuHouse": 5,
+      "ketuHouse": 11,
+      "name": "Padma",
+      "focus": "Education, creativity, children, and speculation"
+    },
+    {
+      "rahuHouse": 6,
+      "ketuHouse": 12,
+      "name": "Mahapadma",
+      "focus": "Health resilience, debts, disputes, and daily routines"
+    },
+    {
+      "rahuHouse": 7,
+      "ketuHouse": 1,
+      "name": "Takshak",
+      "focus": "Marriage, business partnerships, and trust"
+    },
+    {
+      "rahuHouse": 8,
+      "ketuHouse": 2,
+      "name": "Karkotak",
+      "focus": "Sudden transitions, inheritance, and inner transformation"
+    },
+    {
+      "rahuHouse": 9,
+      "ketuHouse": 3,
+      "name": "Shankhachur",
+      "focus": "Fortune, mentors, father, and higher learning"
+    },
+    {
+      "rahuHouse": 10,
+      "ketuHouse": 4,
+      "name": "Ghatak",
+      "focus": "Career trajectory, authority, and public standing"
+    },
+    {
+      "rahuHouse": 11,
+      "ketuHouse": 5,
+      "name": "Vishdhar",
+      "focus": "Gains, social networks, and long-term aspirations"
+    },
+    {
+      "rahuHouse": 12,
+      "ketuHouse": 6,
+      "name": "Sheshnag",
+      "focus": "Expenses, sleep, solitude, and foreign connections"
+    }
+  ],
+  "doshas": [
+    {
+      "id": "manglik",
+      "name": "Manglik (Kuja) Dosha",
+      "sanskritName": "मंगल / कुज दोष (Kuja Dosha)",
+      "scope": "both",
+      "category": "Marriage & Partnership",
+      "severityDefault": "moderate",
+      "primaryPlanets": [
+        "Mars"
+      ],
+      "shortSummary": "Mars placed in houses 1, 2, 4, 7, 8, or 12 creates high relational drive and intensity that benefits from conscious harmony.",
+      "formationRule": "Mars occupies the 1st, 2nd, 4th, 7th, 8th, or 12th house from Lagna (commonly cross-checked from Moon and Venus as well). Regional traditions vary on including the 2nd house.",
+      "classicalContext": "Discussed extensively in North and South Indian marriage matching traditions to evaluate whether the fiery, assertive energy of Mars harmonizes between Purush and Prakriti.",
+      "modernPerspective": "Kuja Dosha rarely indicates a negative destiny on its own; it points to strong willpower, direct communication, and high energy that thrive with mutual respect, patience, and balanced expectations.",
+      "lifeAreas": [
+        "Marriage & Partnership",
+        "Temperament",
+        "Home Peace",
+        "Joint Finances"
+      ],
+      "impacts": [
+        {
+          "domain": "Marriage",
+          "text": "Can express as impatience, sharp disagreements, or delayed marriage if emotional outlets and boundaries are weak."
+        },
+        {
+          "domain": "Temperament",
+          "text": "Heightens assertiveness, competitiveness, and protective instincts—constructive when directed toward goals."
+        },
+        {
+          "domain": "House Variation",
+          "text": "House 1/4 affects personal peace and home; House 7 directly flavors partnership; House 8 emphasizes shared trust and longevity; House 12 relates to expenses and rest."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Both Charts Manglik",
+          "ruleDetail": "When both Purush and Prakriti have Kuja Dosha, classical tradition considers the Mars intensity mutually balanced."
+        },
+        {
+          "ruleTitle": "Own or Exalted Mars",
+          "ruleDetail": "Mars in Aries, Scorpio (own signs), or Capricorn (exaltation) significantly softens malefic expression."
+        },
+        {
+          "ruleTitle": "Jupiter Aspect or Conjunction",
+          "ruleDetail": "A strong benefic Jupiter conjunct or aspecting Mars (or the 7th house) cools friction and supports stability."
+        },
+        {
+          "ruleTitle": "Sign & House Exceptions",
+          "ruleDetail": "Traditional texts cite exceptions when Mars is in Leo/Aquarius, in its own navamsa, or in certain benign house-sign combinations (e.g., 2nd in Gemini/Virgo, 12th in Taurus/Libra, 4th in Aries/Scorpio)."
+        },
+        {
+          "ruleTitle": "Maturity Factor",
+          "ruleDetail": "Many practitioners note Mars intensity tends to settle noticeably after age 28 as emotional maturity grows."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "mantra",
+          "title": "Hanuman Chalisa / Mangal Beej Mantra",
+          "description": "Recite the Hanuman Chalisa regularly or chant the Mars mantra 108 times to channel courage calmly.",
+          "timing": "Tuesdays",
+          "mantraText": "Om Kram Kreem Kraum Sah Bhaumaya Namah",
+          "cautionNote": null
+        },
+        {
+          "type": "charity",
+          "title": "Tuesday Charity (Daan)",
+          "description": "Donate red lentils (masoor dal), jaggery, or copper/red cloth to someone in need with sincerity.",
+          "timing": "Tuesdays (morning)",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "puja",
+          "title": "Kumbh / Ark Vivah (Traditional)",
+          "description": "Some families perform symbolic Mangal Shanti rituals prior to marriage when uncancelled 7th/8th house Mars is pronounced.",
+          "timing": "Before marriage, under guidance of a qualified priest",
+          "mantraText": null,
+          "cautionNote": "Optional cultural practice; evaluate full chart strength first."
+        },
+        {
+          "type": "lifestyle",
+          "title": "Physical & Communication Discipline",
+          "description": "Channel Mars constructively through regular exercise, cooling breathwork, pausing before reacting during conflict, and fair division of responsibilities.",
+          "timing": "Daily practice",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "gemstone_note",
+          "title": "Red Coral (Moonga) Caution",
+          "description": "Gemstones strengthen rather than always soften Mars. Never wear Red Coral solely because of Manglik Dosha.",
+          "timing": "Only if Mars is a functional benefic",
+          "mantraText": null,
+          "cautionNote": "Consult a qualified Jyotishi to inspect Lagna lordship before wearing any gemstone."
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Brihat Parashara Hora Shastra",
+          "referenceNote": "General planetary strength & Kuja afflictions"
+        },
+        {
+          "textName": "Muhurta Chintamani",
+          "referenceNote": "Vivaha compatibility and Bhanga exceptions"
+        }
+      ]
+    },
+    {
+      "id": "kaal_sarp",
+      "name": "Kaal Sarp Dosha",
+      "sanskritName": "कालसर्प दोष (Kālasarpa Doṣa)",
+      "scope": "natal",
+      "category": "Nodal / Karmic",
+      "severityDefault": "moderate",
+      "primaryPlanets": [
+        "Rahu",
+        "Ketu"
+      ],
+      "shortSummary": "All seven classical planets (Sun–Saturn) lie strictly on one side of the Rahu–Ketu nodal axis, focusing karmic lessons sharply.",
+      "formationRule": "Every planet from Sun through Saturn falls within one 180° hemisphere between Rahu and Ketu (outer planets Uranus/Neptune/Pluto are excluded in classical Jyotish).",
+      "classicalContext": "Kaal Sarp is primarily a modern/medieval synthesis building on the classical Sarpa/Nodal Hemming yogas (Nabhasa yogas). The 12 named types correspond to Rahu occupying Houses 1 through 12.",
+      "modernPerspective": "Many highly accomplished leaders, artists, and reformers carry this configuration. It often amplifies ambition and sudden pivots—requiring grounding, patience, and steady long-term planning.",
+      "lifeAreas": [
+        "Life Direction",
+        "Career Stability",
+        "Inner Peace",
+        "Karmic Focus"
+      ],
+      "impacts": [
+        {
+          "domain": "Career",
+          "text": "Can create a pattern of intense effort followed by sudden breakthroughs or reversals, especially during Rahu/Ketu dashas."
+        },
+        {
+          "domain": "Mind & Emotions",
+          "text": "Heightened sensitivity, vivid dreams, or feeling pulled between strong worldly ambition and spiritual detachment."
+        },
+        {
+          "domain": "Axis Focus",
+          "text": "The exact house axis occupied by Rahu and Ketu (e.g., 1/7 Anant/Takshak, 4/10 Shankhapal/Ghatak) shows where effort and learning concentrate."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Planet Outside Nodal Axis",
+          "ruleDetail": "Even one classical planet sitting outside the Rahu–Ketu arc breaks strict full Kaal Sarp (some practitioners call this partial)."
+        },
+        {
+          "ruleTitle": "Benefic Strength in Kendras",
+          "ruleDetail": "Exalted or own-sign planets in Kendras (1, 4, 7, 10) provide strong stability and lift the chart."
+        },
+        {
+          "ruleTitle": "Conjunction Relief",
+          "ruleDetail": "Planets tightly passing beyond the exact degree of Rahu or Ketu reduce strict hemming."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "mantra",
+          "title": "Mahamrityunjaya & Shiva Panchakshara",
+          "description": "Regular chanting of Om Namah Shivaya (108x) or the Mahamrityunjaya mantra calms nodal restlessness.",
+          "timing": "Mondays & Saturdays",
+          "mantraText": "Om Namah Shivaya / Om Tryambakam Yajamahe...",
+          "cautionNote": null
+        },
+        {
+          "type": "puja",
+          "title": "Rudrabhishek / Kaal Sarp Shanti",
+          "description": "Traditional Shiva abhishekam or Nag Panchami prayers offered with calm devotion.",
+          "timing": "Shravan Mondays or Nag Panchami",
+          "mantraText": null,
+          "cautionNote": "Avoid fear-driven expensive rituals; steady practice matters most."
+        },
+        {
+          "type": "charity",
+          "title": "Service & Grounded Charity",
+          "description": "Feed birds or stray animals, offer food/blankets to the elderly or visually impaired, and practice selfless service.",
+          "timing": "Saturdays or Amavasya",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Consistency Over Shortcuts",
+          "description": "Avoid impulsive speculation, maintain grounded sleep/meditation habits, and commit to long-term skill building.",
+          "timing": "Daily practice",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Brihat Parashara Hora Shastra",
+          "referenceNote": "Nabhasa yogas & nodal principles"
+        },
+        {
+          "textName": "Modern Jyotish Tradition",
+          "referenceNote": "12-house serpent nomenclature (Anant–Sheshnag)"
+        }
+      ]
+    },
+    {
+      "id": "pitra",
+      "name": "Pitra Dosha",
+      "sanskritName": "पितृ दोष (Pitṛ Doṣa)",
+      "scope": "natal",
+      "category": "Nodal / Karmic",
+      "severityDefault": "moderate",
+      "primaryPlanets": [
+        "Sun",
+        "Saturn",
+        "Rahu",
+        "Ketu"
+      ],
+      "shortSummary": "Afflictions involving the Sun, Moon, 9th house/lord, and Rahu/Ketu/Saturn highlight unresolved ancestral duties and lineage patterns.",
+      "formationRule": "Detected when the Sun is conjunct Rahu, Ketu, or Saturn, or when the 9th house / 9th lord is afflicted by Rahu/Ketu/Saturn in the same sign.",
+      "classicalContext": "Rooted in the Vedic concept of Pitru Rin (duty toward ancestors), often reflected through Solar (father/lineage) and 9th-house (dharma/fortune) afflictions.",
+      "modernPerspective": "Viewed constructively, Pitra Dosha invites honoring family elders, healing generational communication patterns, and practicing gratitude and social responsibility.",
+      "lifeAreas": [
+        "Family & Lineage",
+        "Fortune & Father",
+        "Progeny",
+        "Career Recognition"
+      ],
+      "impacts": [
+        {
+          "domain": "Family",
+          "text": "May manifest as recurring family misunderstandings, property disputes, or distance from elders."
+        },
+        {
+          "domain": "Career",
+          "text": "Occasional delays in receiving credit from authority figures or father/mentors."
+        },
+        {
+          "domain": "Progeny & Peace",
+          "text": "Traditional texts link unresolved lineage obligations with delays in childbirth or household harmony."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Strong Jupiter on 9th House or Sun",
+          "ruleDetail": "Benefic Jupiter aspecting the Sun, 9th house, or 9th lord strongly cushions ancestral afflictions."
+        },
+        {
+          "ruleTitle": "Exalted 9th Lord / Benefic Lagna",
+          "ruleDetail": "Well-placed Sun, Moon, and 9th lord in Kendra or Trikona weaken the negative impact."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "puja",
+          "title": "Tarpan & Pitru Paksha Remembrance",
+          "description": "Offer water (Tarpan) and remember ancestors respectfully during Pitru Paksha (Shraddha) or Amavasya.",
+          "timing": "Amavasya & annual Pitru Paksha",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "charity",
+          "title": "Annadaan & Care for Elders",
+          "description": "Share meals with those in need, plant a Peepal or banyan tree where appropriate, and support elderly care.",
+          "timing": "Sundays & Amavasya",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "mantra",
+          "title": "Gayatri Mantra / Pitru Stotram",
+          "description": "Offer morning water (Arghya) to the rising Sun while chanting Gayatri Mantra calmly.",
+          "timing": "Sunrise daily",
+          "mantraText": "Om Bhur Bhuvah Svah Tat Savitur Varenyam...",
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Respect & Lineage Healing",
+          "description": "Practice gratitude toward parents and teachers, keep promises, and resolve family disputes constructively.",
+          "timing": "Ongoing",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Brihat Parashara Hora Shastra",
+          "referenceNote": "9th house, Sun, and ancestral afflictions"
+        },
+        {
+          "textName": "Garuda Purana & Smriti Texts",
+          "referenceNote": "Pitru Rin & Tarpan traditions"
+        }
+      ]
+    },
+    {
+      "id": "guru_chandal",
+      "name": "Guru Chandal Dosha",
+      "sanskritName": "गुरु चाण्डाल दोष (Guru Chāṇḍāla Yoga)",
+      "scope": "natal",
+      "category": "Planetary Conjunction",
+      "severityDefault": "moderate",
+      "primaryPlanets": [
+        "Jupiter",
+        "Rahu",
+        "Ketu"
+      ],
+      "shortSummary": "Jupiter sharing the same sign with Rahu or Ketu tests traditional wisdom against unconventional thinking and ambition.",
+      "formationRule": "Jupiter conjunct Rahu or Ketu in the same zodiac sign (most noticeable within a tight 8°–12° orb).",
+      "classicalContext": "When Brihaspati (wisdom, dharma, teachers) blends with Rahu (amplification, unorthodoxy) or Ketu (detachment), judgment can become polarized or boldly non-conformist.",
+      "modernPerspective": "In the modern world, a well-supported Guru–Rahu conjunction often produces innovators, independent thinkers, researchers, and global educators—provided ethics stay anchored.",
+      "lifeAreas": [
+        "Wisdom & Ethics",
+        "Education",
+        "Finance",
+        "Mentors"
+      ],
+      "impacts": [
+        {
+          "domain": "Mind & Ethics",
+          "text": "Can produce skepticism toward traditional advice or over-ambitious shortcuts if Jupiter is weak."
+        },
+        {
+          "domain": "Finance",
+          "text": "Risk of misjudging overly rosy investments or trusting persuasive but unreliable advisors."
+        },
+        {
+          "domain": "Mentors & Beliefs",
+          "text": "Unconventional learning paths or sudden shifts in spiritual/philosophical worldview."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Dignified Jupiter",
+          "ruleDetail": "Jupiter exalted (Cancer) or in own sign (Sagittarius/Pisces) dominates the conjunction wisely."
+        },
+        {
+          "ruleTitle": "Wide Degree Separation",
+          "ruleDetail": "When Jupiter and the node are more than 12°–15° apart in the same sign, intensity is considerably lower."
+        },
+        {
+          "ruleTitle": "Benefic Influence",
+          "ruleDetail": "Supportive aspects from strong Mercury, Venus, or Moon steady decision-making."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "mantra",
+          "title": "Guru Beej Mantra & Vishnu Sahasranama",
+          "description": "Chant the Jupiter mantra or read Vishnu Sahasranama to cultivate clarity and steadiness.",
+          "timing": "Thursdays",
+          "mantraText": "Om Gram Greem Graum Sah Gurave Namah",
+          "cautionNote": null
+        },
+        {
+          "type": "charity",
+          "title": "Thursday Donations",
+          "description": "Donate yellow foods (chana dal, bananas, turmeric), books, or educational support for students.",
+          "timing": "Thursdays",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Mentor Accountability",
+          "description": "Seek grounded mentors, verify big financial decisions slowly, and keep learning ethics-first.",
+          "timing": "Ongoing",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Brihat Parashara Hora Shastra",
+          "referenceNote": "Planetary conjunctions & nodal amplification"
+        },
+        {
+          "textName": "Phaladeepika",
+          "referenceNote": "Jupiter strength and affliction analysis"
+        }
+      ]
+    },
+    {
+      "id": "grahan",
+      "name": "Grahan Dosha",
+      "sanskritName": "ग्रहण दोष (Grahaṇa Doṣa)",
+      "scope": "natal",
+      "category": "Nodal / Karmic",
+      "severityDefault": "moderate",
+      "primaryPlanets": [
+        "Sun",
+        "Moon",
+        "Rahu",
+        "Ketu"
+      ],
+      "shortSummary": "A luminary (Sun or Moon) conjunct Rahu or Ketu mirrors eclipse symbolism—magnifying sensitivity, introspection, or self-doubt.",
+      "formationRule": "Sun conjunct Rahu/Ketu (Surya Grahan) or Moon conjunct Rahu/Ketu (Chandra Grahan) in the same sign. Tight orb (≤10°) intensifies the effect.",
+      "classicalContext": "Eclipses symbolically obscure the luminaries (Sun = vitality/confidence, Moon = mind/emotional comfort), calling for clarity and emotional grounding.",
+      "modernPerspective": "Chandra/Surya Grahan charts frequently show deep intuition, psychological insight, and dramatic personal resilience once self-trust is built.",
+      "lifeAreas": [
+        "Mind & Emotions",
+        "Self-Confidence",
+        "Parents",
+        "Vitality"
+      ],
+      "impacts": [
+        {
+          "domain": "Mind & Emotions",
+          "text": "Chandra Grahan (Moon–Rahu/Ketu) can bring overthinking, vivid moods, or absorbing stress from others."
+        },
+        {
+          "domain": "Confidence & Father",
+          "text": "Surya Grahan (Sun–Rahu/Ketu) may test self-assurance, recognition at work, or communication with father/authorities."
+        },
+        {
+          "domain": "Health",
+          "text": "Tendency toward fatigue or irregular sleep if mental stimulation is left unchecked."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Wide Separation (>10°)",
+          "ruleDetail": "Sign-only placement with more than 10° separation feels noticeably milder than a tight eclipse conjunction."
+        },
+        {
+          "ruleTitle": "Jupiter Aspect",
+          "ruleDetail": "Benefic Jupiter aspecting the afflicted Sun or Moon restores optimism and clarity."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "mantra",
+          "title": "Aditya Hridaya / Chandra Mantra",
+          "description": "For Surya Grahan, honor the rising Sun; for Chandra Grahan, meditate and chant Shiva/Moon mantras.",
+          "timing": "Sundays (Sun) / Mondays (Moon)",
+          "mantraText": "Om Namah Shivaya / Om Som Somaya Namah",
+          "cautionNote": null
+        },
+        {
+          "type": "charity",
+          "title": "Food & Water Offering",
+          "description": "Donate wheat/jaggery on Sundays (Sun) or rice/milk/white cloth on Mondays (Moon).",
+          "timing": "Sundays or Mondays",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Digital & Sleep Hygiene",
+          "description": "Morning sunlight, calm breathing (Pranayama), and quiet evening routines settle luminary-node restlessness.",
+          "timing": "Daily",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Brihat Jataka",
+          "referenceNote": "Luminary strength & nodal eclipses"
+        },
+        {
+          "textName": "Saravali",
+          "referenceNote": "Moon/Sun conjunctions with nodes"
+        }
+      ]
+    },
+    {
+      "id": "vish",
+      "name": "Vish Dosha (Punarphoo)",
+      "sanskritName": "विष दोष / पुनर्फू योग (Shani–Chandra)",
+      "scope": "natal",
+      "category": "Lunar & Emotional",
+      "severityDefault": "moderate",
+      "primaryPlanets": [
+        "Moon",
+        "Saturn"
+      ],
+      "shortSummary": "Moon and Saturn in conjunction or direct opposition bring emotional seriousness, patience tests, and enduring inner strength.",
+      "formationRule": "Moon conjunct Saturn (same sign) or mutually opposite (1/7 axis). Also evaluated closely in KP astrology as Punarphoo yoga.",
+      "classicalContext": "Saturn (contraction, delay, duty) meets Moon (mind, flow, comfort), creating early restraint, deep realism, and sometimes delayed personal milestones.",
+      "modernPerspective": "Many disciplined scientists, clinicians, counselors, and builders carry Shani–Chandra. With healthy joy practices, it confers remarkable composure under pressure.",
+      "lifeAreas": [
+        "Mind & Emotions",
+        "Delays",
+        "Career Discipline",
+        "Marriage Timing"
+      ],
+      "impacts": [
+        {
+          "domain": "Mind & Emotions",
+          "text": "Propensity toward quiet worry, carrying heavy responsibilities early, or feeling misunderstood."
+        },
+        {
+          "domain": "Delays",
+          "text": "Can slow down decisions around marriage, relocation, or career milestones—often stabilizing later."
+        },
+        {
+          "domain": "Resilience",
+          "text": "Deep loyalty, endurance, and strong capacity for structured long-term work."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Jupiter Aspect",
+          "ruleDetail": "Jupiter aspecting Moon or Saturn infuses warmth, optimism, and perspective."
+        },
+        {
+          "ruleTitle": "Strong Waxing Moon / Own Signs",
+          "ruleDetail": "Moon in Cancer/Taurus or Saturn in Capricorn/Aquarius/Libra reduces heaviness significantly."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "mantra",
+          "title": "Shiva & Shani Stotram",
+          "description": "Offer water or milk on a Shivling and recite Om Namah Shivaya to lighten emotional heaviness.",
+          "timing": "Mondays & Saturdays",
+          "mantraText": "Om Namah Shivaya",
+          "cautionNote": null
+        },
+        {
+          "type": "charity",
+          "title": "Compassion Toward the Elderly",
+          "description": "Donate warm clothing, footwear, or meals to workers and older adults.",
+          "timing": "Saturdays",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Intentional Joy & Sunlight",
+          "description": "Avoid isolation during low moods; prioritize morning light, expressive conversation, and creative rest.",
+          "timing": "Daily",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Phaladeepika",
+          "referenceNote": "Moon–Saturn conjunction effects"
+        },
+        {
+          "textName": "KP / Krishnamurti Tradition",
+          "referenceNote": "Punarphoo yoga observations"
+        }
+      ]
+    },
+    {
+      "id": "angarak",
+      "name": "Angarak Dosha",
+      "sanskritName": "अंगारक दोष (Aṅgāraka Yoga)",
+      "scope": "natal",
+      "category": "Planetary Conjunction",
+      "severityDefault": "moderate",
+      "primaryPlanets": [
+        "Mars",
+        "Rahu",
+        "Ketu"
+      ],
+      "shortSummary": "Mars conjunct Rahu or Ketu fuses fiery drive with intense nodal energy—producing boldness alongside impulsiveness.",
+      "formationRule": "Mars placed in the same sign as Rahu or Ketu (tightest effect within ~8°–10° orb).",
+      "classicalContext": "Combines two intense grahas symbolizing action/heat (Mars) and obsession/amplification (Rahu/Ketu). Traditionally monitored for temper, impatience, and conflict.",
+      "modernPerspective": "Channelled wisely, this yoga fuels athletes, surgeons, engineers, founders, and crisis responders who thrive on bold execution.",
+      "lifeAreas": [
+        "Temperament",
+        "Safety & Accidents",
+        "Career Drive",
+        "Relationships"
+      ],
+      "impacts": [
+        {
+          "domain": "Temperament",
+          "text": "Sharp reactions, impatience with slow progress, or all-or-nothing intensity."
+        },
+        {
+          "domain": "Health & Safety",
+          "text": "Classic texts advise caution around haste, heat-related issues, and avoidable physical risks."
+        },
+        {
+          "domain": "Career",
+          "text": "Powerful breakthrough energy in competitive, technical, defense, or entrepreneurial fields."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Jupiter Aspect",
+          "ruleDetail": "Benefic Jupiter overseeing the conjunction provides moral restraint and strategic foresight."
+        },
+        {
+          "ruleTitle": "Own/Exalted Mars",
+          "ruleDetail": "Well-dignified Mars handles the amplified energy with greater discipline."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "mantra",
+          "title": "Hanuman & Durga Worship",
+          "description": "Recite Hanuman Chalisa or chant Mars/Durga mantras to cool impatience into poised courage.",
+          "timing": "Tuesdays",
+          "mantraText": "Om Ang Angarakaya Namah",
+          "cautionNote": null
+        },
+        {
+          "type": "charity",
+          "title": "Donate Red Grains or Sweets",
+          "description": "Offer red lentils or sweet food to workers and support safe community initiatives.",
+          "timing": "Tuesdays",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Mindful Driving & Cooling Sports",
+          "description": "Build physical outlets (swimming, running, strength training) and never act or drive in anger.",
+          "timing": "Daily",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Brihat Parashara Hora Shastra",
+          "referenceNote": "Malefic conjunctions & Mars afflictions"
+        },
+        {
+          "textName": "Saravali",
+          "referenceNote": "Fiery planetary combinations"
+        }
+      ]
+    },
+    {
+      "id": "kemadruma",
+      "name": "Kemadruma Dosha",
+      "sanskritName": "केमद्रुम दोष (Kemadruma Yoga)",
+      "scope": "natal",
+      "category": "Lunar & Emotional",
+      "severityDefault": "low",
+      "primaryPlanets": [
+        "Moon"
+      ],
+      "shortSummary": "The Moon has no classical planets (excluding Sun, Rahu, Ketu) in the 2nd or 12th house from it—highlighting emotional self-reliance.",
+      "formationRule": "Neither the 2nd nor the 12th house from the Moon contains Mars, Mercury, Jupiter, Venus, or Saturn.",
+      "classicalContext": "Without flanking planets (Sunapha/Anapha/Durudhara), classical texts warn of periodic loneliness or fluctuating support—though most charts carry Kemadruma Bhanga (cancellation).",
+      "modernPerspective": "In practice, uncancelled Kemadruma is fairly rare. It often teaches emotional independence, inner resilience, and thoughtful community building.",
+      "lifeAreas": [
+        "Mind & Emotions",
+        "Support Systems",
+        "Financial Flow"
+      ],
+      "impacts": [
+        {
+          "domain": "Mind & Emotions",
+          "text": "Can bring episodes of feeling emotionally unsupported or overly self-contained."
+        },
+        {
+          "domain": "Finance",
+          "text": "Periodic ups and downs in comfort or savings if planets in Kendras are weak."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Planets in Kendra from Lagna",
+          "ruleDetail": "Classical texts cancel Kemadruma when any classical planet occupies houses 1, 4, 7, or 10 from Lagna."
+        },
+        {
+          "ruleTitle": "Planets in Kendra from Moon",
+          "ruleDetail": "Planets occupying the 1st, 4th, 7th, or 10th house from the Moon also grant strong cancellation (Bhanga)."
+        },
+        {
+          "ruleTitle": "Benefic Aspect on Moon",
+          "ruleDetail": "A clear aspect from Jupiter, Venus, or Mercury greatly stabilizes the Moon."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "mantra",
+          "title": "Chandra / Shiva Mantra",
+          "description": "Regular Monday meditation and chanting strengthen mental calm and receptivity.",
+          "timing": "Mondays / Purnima (Full Moon)",
+          "mantraText": "Om Shram Shreem Shraum Sah Chandraya Namah",
+          "cautionNote": null
+        },
+        {
+          "type": "charity",
+          "title": "White Food Donations",
+          "description": "Donate rice, milk, curd, or clean drinking water to those in need.",
+          "timing": "Mondays",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Nurturing Support Circles",
+          "description": "Cultivate trusted friendships, consistent meals, and hydration rather than withdrawing when stressed.",
+          "timing": "Daily",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Brihat Jataka",
+          "referenceNote": "Lunar yogas & Kemadruma Bhanga"
+        },
+        {
+          "textName": "Phaladeepika",
+          "referenceNote": "Chapter 6 — Sunapha, Anapha, Kemadruma"
+        }
+      ]
+    },
+    {
+      "id": "shakat",
+      "name": "Shakat Dosha",
+      "sanskritName": "शकट योग / दोष (Śakaṭa Yoga)",
+      "scope": "natal",
+      "category": "Lunar & Emotional",
+      "severityDefault": "low",
+      "primaryPlanets": [
+        "Moon",
+        "Jupiter"
+      ],
+      "shortSummary": "Moon placed in the 6th, 8th, or 12th house from Jupiter creates cyclic ups and downs resembling a turning cartwheel.",
+      "formationRule": "The Moon occupies a 6th/8th/12th house position relative to Jupiter (6/8 or 2/12 axis).",
+      "classicalContext": "Like a wagon wheel whose spokes rise and fall, Shakat indicates phases of fluctuating fortune, effort, and comfort—cancelled easily when Moon sits in a Kendra from Lagna.",
+      "modernPerspective": "Encourages building financial cushions, steady habits, and emotional evenness through both high and low cycles.",
+      "lifeAreas": [
+        "Finance",
+        "Emotional Stability",
+        "Career Cycles"
+      ],
+      "impacts": [
+        {
+          "domain": "Finance",
+          "text": "Income and comfort can move in noticeable waves rather than a perfectly flat line."
+        },
+        {
+          "domain": "Career",
+          "text": "Periodic shifts in recognition or direction requiring adaptability."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Moon in Kendra from Lagna",
+          "ruleDetail": "Classical Shakat Bhanga: if the Moon sits in houses 1, 4, 7, or 10 from Lagna, the instability is largely neutralized."
+        },
+        {
+          "ruleTitle": "Strong Dignified Jupiter",
+          "ruleDetail": "Jupiter exalted or in own sign stabilizes long-term prosperity."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "mantra",
+          "title": "Guru & Shiva Worship",
+          "description": "Offer prayers on Thursdays and Mondays to balance emotional ebb and flow with wisdom.",
+          "timing": "Thursdays & Mondays",
+          "mantraText": "Om Brihaspataye Namah",
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Cycle-Proof Reserves",
+          "description": "Maintain emergency savings, avoid over-leveraging during highs, and stay patient during slow phases.",
+          "timing": "Ongoing",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Brihat Parashara Hora Shastra",
+          "referenceNote": "Shakat Yoga definition & cancellation"
+        },
+        {
+          "textName": "Jataka Parijata",
+          "referenceNote": "Lunar–Jupiter positional yogas"
+        }
+      ]
+    },
+    {
+      "id": "shrapit",
+      "name": "Shrapit Dosha",
+      "sanskritName": "श्रापित दोष (Śrāpita Yoga)",
+      "scope": "natal",
+      "category": "Nodal / Karmic",
+      "severityDefault": "moderate",
+      "primaryPlanets": [
+        "Saturn",
+        "Rahu"
+      ],
+      "shortSummary": "Saturn and Rahu occupying the same sign magnify karmic persistence, delayed rewards, and heavy responsibility.",
+      "formationRule": "Saturn conjunct Rahu in the same zodiac sign (most noticeable when within ~10° orb).",
+      "classicalContext": "Combines Saturn (karma, time, discipline) with Rahu (amplification, restlessness). In traditional lore, it points to unfinished lessons requiring integrity and patience.",
+      "modernPerspective": "Often found in deeply capable strategists, technologists, reformers, and resilient professionals who succeed through sustained perseverance rather than quick luck.",
+      "lifeAreas": [
+        "Career",
+        "Delays",
+        "Family",
+        "Perseverance"
+      ],
+      "impacts": [
+        {
+          "domain": "Career",
+          "text": "Early hurdles, heavy workloads, or delayed promotion followed by durable authority later in life."
+        },
+        {
+          "domain": "Mind & Family",
+          "text": "Occasional sense of carrying extra duty or facing slow resolution of legal/family matters."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Jupiter Aspect / Conjunction",
+          "ruleDetail": "Jupiter guiding the Saturn–Rahu conjunction brings wisdom and lightens heavy delays."
+        },
+        {
+          "ruleTitle": "Saturn in Own / Exalted Sign",
+          "ruleDetail": "Saturn in Capricorn, Aquarius, or Libra anchors Rahu into productive long-term achievement."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "mantra",
+          "title": "Shani Beej Mantra & Hanuman Chalisa",
+          "description": "Recite Hanuman Chalisa or the Saturn mantra calmly with consistency.",
+          "timing": "Saturdays",
+          "mantraText": "Om Pram Preem Praum Sah Shanaischaraya Namah",
+          "cautionNote": null
+        },
+        {
+          "type": "charity",
+          "title": "Saturday Service (Seva)",
+          "description": "Donate black sesame, mustard oil, blankets, or food to laborers and the underprivileged.",
+          "timing": "Saturdays",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Ethics & Patience",
+          "description": "Honor commitments, stay strictly ethical in business, and respect elders and workers.",
+          "timing": "Ongoing",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Traditional North Indian Jyotish",
+          "referenceNote": "Shani–Rahu conjunction analysis"
+        }
+      ]
+    },
+    {
+      "id": "gandmool",
+      "name": "Gandmool Dosha",
+      "sanskritName": "गण्डमूल दोष (Gaṇḍamūla Doṣa)",
+      "scope": "natal",
+      "category": "Nakshatra",
+      "severityDefault": "low",
+      "primaryPlanets": [
+        "Moon",
+        "Mercury",
+        "Ketu"
+      ],
+      "shortSummary": "Birth Moon placed in one of the six Gandmool nakshatras at water–fire zodiac junctions (Ashwini, Ashlesha, Magha, Jyeshtha, Mula, Revati).",
+      "formationRule": "Moon occupies Ashwini, Ashlesha, Magha, Jyeshtha, Mula, or Revati nakshatra (the sharpest junction—Gandanta—is within the last ~3°20′ of a water sign or first ~3°20′ of a fire sign).",
+      "classicalContext": "These six nakshatras sit at elemental transitions ruled by Ketu or Mercury. Classical texts traditionally prescribe Gandmool Shanti on the 27th day after birth when the Moon returns to the birth nakshatra.",
+      "modernPerspective": "Gandmool natives are often intensely intuitive, sharp-minded, and transformative. If Shanti was not performed in infancy, simple nakshatra prayers or symbolic puja later bring calm closure.",
+      "lifeAreas": [
+        "Transitions",
+        "Mind & Intuition",
+        "Early Family Harmony"
+      ],
+      "impacts": [
+        {
+          "domain": "Transitions",
+          "text": "Strong inner sensitivity during major life turning points, especially the first pada of fire or last pada of water signs."
+        },
+        {
+          "domain": "Personality",
+          "text": "Often independent, insightful, and capable of deep emotional renewal."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Away from Exact Gandanta Edge",
+          "ruleDetail": "Middle padas (e.g., Ashwini P2–P4, Magha P2–P4, Revati P1–P3) are much gentler than the exact water–fire boundary."
+        },
+        {
+          "ruleTitle": "Benefic Influence on Moon/Lagna",
+          "ruleDetail": "Strong Jupiter or Venus aspecting the Moon gives warmth, health, and protection."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "puja",
+          "title": "Gandmool Shanti Puja",
+          "description": "Traditional 27-day Nakshatra Shanti honoring the birth nakshatra lord (Ketu or Mercury). If missed in childhood, it can be performed anytime on the Moon's return to the birth nakshatra.",
+          "timing": "When Moon transits birth nakshatra",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "charity",
+          "title": "Feed Animals & Donate Grains",
+          "description": "Offer simple grains, sesame, or food to animals/birds and honor family elders.",
+          "timing": "On birth nakshatra day",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Brihat Parashara Hora Shastra",
+          "referenceNote": "Nakshatra junction (Gandanta) rules"
+        },
+        {
+          "textName": "Muhurta Chintamani",
+          "referenceNote": "Gandmool Shanti timing"
+        }
+      ]
+    },
+    {
+      "id": "nadi",
+      "name": "Nadi Dosha",
+      "sanskritName": "नाड़ी दोष (Nāḍī Doṣa)",
+      "scope": "match",
+      "category": "Match Making (Vivaha)",
+      "severityDefault": "high",
+      "primaryPlanets": [
+        "Moon"
+      ],
+      "shortSummary": "Purush and Prakriti share the same Nadi (Adi/Vata, Madhya/Pitta, or Antya/Kapha), awarding 0/8 in Ashtakoota matching.",
+      "formationRule": "Triggered when the birth Nakshatras of Purush and Prakriti map to the same Nadi group (Adi, Madhya, or Antya).",
+      "classicalContext": "Nadi carries the highest weight (8/36 points) in Ashtakoota Milan, traditionally symbolizing physiological constitution (Tridosha balance), vitality, and progeny harmony.",
+      "modernPerspective": "Traditional texts themselves list multiple clear exceptions (Nadi Bhanga). When uncancelled, couples should review overall health, D9 Navamsa, Jupiter/5th house strength, and practical medical compatibility rather than reacting out of fear.",
+      "lifeAreas": [
+        "Health & Vitality",
+        "Progeny",
+        "Constitutional Balance"
+      ],
+      "impacts": [
+        {
+          "domain": "Health & Constitution",
+          "text": "Shared constitution (Vata–Vata, Pitta–Pitta, or Kapha–Kapha) may amplify similar lifestyle sensitivities or stress responses."
+        },
+        {
+          "domain": "Progeny & Harmony",
+          "text": "Traditionally associated with extra care around progeny vitality and mutual physical well-being."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Same Rashi, Different Nakshatra",
+          "ruleDetail": "If Purush and Prakriti share the same Moon sign (Rashi) but have different birth Nakshatras, Nadi Dosha is traditionally cancelled."
+        },
+        {
+          "ruleTitle": "Same Nakshatra, Different Pada",
+          "ruleDetail": "Same birth Nakshatra falling in different Padas mitigates Nadi Dosha."
+        },
+        {
+          "ruleTitle": "Same Nakshatra, Different Rashi",
+          "ruleDetail": "For nakshatras spanning two signs (e.g., Krittika, Mrigashira, Punarvasu, Uttara Phalguni, Chitra, Vishakha, Uttara Ashadha, Dhanishta, Purva Bhadrapada), different Moon signs soften Nadi Dosha."
+        },
+        {
+          "ruleTitle": "Strong Jupiter & High Guna Score",
+          "ruleDetail": "Well-placed Jupiter, strong 5th/7th houses, and high overall compatibility provide meaningful support."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "puja",
+          "title": "Mahamrityunjaya Jaap & Nadi Shanti",
+          "description": "Traditional prayers to Lord Shiva and Mahamrityunjaya chanting for long-term health and harmony.",
+          "timing": "Prior to marriage or auspicious Mondays",
+          "mantraText": "Om Tryambakam Yajamahe Sugandhim Pushtivardhanam...",
+          "cautionNote": null
+        },
+        {
+          "type": "charity",
+          "title": "Annadaan & Cow/Medical Charity",
+          "description": "Contribute food grains, clothes, or healthcare support to those in need with shared intention.",
+          "timing": "Before marriage / anniversaries",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Complementary Health & Lifestyle",
+          "description": "Balance shared Ayurvedic constitution through nutrition, sleep, exercise, and standard premarital medical screening.",
+          "timing": "Ongoing",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Muhurta Chintamani",
+          "referenceNote": "Ashtakoota Nadi scoring & cancellations"
+        },
+        {
+          "textName": "Brihat Parashara Hora Shastra",
+          "referenceNote": "Match compatibility & progeny indicators"
+        }
+      ]
+    },
+    {
+      "id": "bhakoot",
+      "name": "Bhakoot Dosha",
+      "sanskritName": "भकूट दोष (Bhakūṭa Doṣa)",
+      "scope": "match",
+      "category": "Match Making (Vivaha)",
+      "severityDefault": "moderate",
+      "primaryPlanets": [
+        "Moon"
+      ],
+      "shortSummary": "The Moon signs of Purush and Prakriti form a 2/12 (Dwidwadash), 5/9 (Navapancham), or 6/8 (Shadashtaka) axis (0/7 points).",
+      "formationRule": "Triggered when counting inclusively from Purush's Moon sign to Prakriti's Moon sign (and reverse) yields 2/12, 5/9, or 6/8.",
+      "classicalContext": "Bhakoot evaluates emotional flow, financial growth, and family harmony (7/36 points). Each axis carries a distinct traditional focus: 2/12 (finances), 5/9 (children/expectations), 6/8 (conflict/health).",
+      "modernPerspective": "Classical texts cancel Bhakoot Dosha whenever the two Moon sign lords are the same planet or mutual friends (strong Graha Maitri). Open communication easily bridges the rest.",
+      "lifeAreas": [
+        "Emotional Flow",
+        "Family & Children",
+        "Joint Finances"
+      ],
+      "impacts": [
+        {
+          "domain": "Finance (2/12 Axis)",
+          "text": "Dwidwadash may reflect differing spending habits or saving priorities between Purush and Prakriti."
+        },
+        {
+          "domain": "Expectations (5/9 Axis)",
+          "text": "Navapancham may highlight differences in parenting outlook, values, or creative pace."
+        },
+        {
+          "domain": "Friction (6/8 Axis)",
+          "text": "Shadashtaka is traditionally watched most closely for misunderstandings, ego clashes, or stress during tense periods."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Same Moon Sign Lord",
+          "ruleDetail": "When both Moon signs share the same ruler (e.g., Aries–Scorpio ruled by Mars, Taurus–Libra by Venus, Gemini–Virgo by Mercury), Bhakoot Dosha is cancelled."
+        },
+        {
+          "ruleTitle": "Mutual Graha Maitri",
+          "ruleDetail": "If the two Moon sign lords are mutual natural friends (5/5 Graha Maitri), classical texts neutralize Bhakoot Dosha."
+        },
+        {
+          "ruleTitle": "Same Nadi Strength & D9",
+          "ruleDetail": "Strong Nadi (8/8), compatible Lagna lords, and supportive Navamsa (D9) Venus/Jupiter positions provide resilience."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "mantra",
+          "title": "Chandra & Vishnu Prayers",
+          "description": "Joint recitation of Chandra mantra or peaceful prayers fosters emotional empathy and steady domestic growth.",
+          "timing": "Mondays / Thursdays",
+          "mantraText": "Om Som Somaya Namah",
+          "cautionNote": null
+        },
+        {
+          "type": "charity",
+          "title": "Charity by Axis Focus",
+          "description": "Support food distribution (Annadaan) and community charities together to foster abundance and humility.",
+          "timing": "Before marriage / full moon days",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Aligned Financial & Conflict Agreements",
+          "description": "Set transparent budgets together (especially 2/12) and agree on calm pause-and-listen rules during arguments (especially 6/8).",
+          "timing": "Ongoing",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Muhurta Chintamani",
+          "referenceNote": "Bhakoot Koota & Maitri cancellation rules"
+        }
+      ]
+    },
+    {
+      "id": "gana",
+      "name": "Gana Dosha",
+      "sanskritName": "गण दोष (Gaṇa Doṣa)",
+      "scope": "match",
+      "category": "Match Making (Vivaha)",
+      "severityDefault": "low",
+      "primaryPlanets": [
+        "Moon"
+      ],
+      "shortSummary": "Sharply contrasting nakshatra temperaments between Purush and Prakriti (Deva vs Rakshasa or Manushya vs Rakshasa).",
+      "formationRule": "Triggered when Gana Koota scores 0/6 (or 1/6 in traditional asymmetric scoring) between Purush and Prakriti.",
+      "classicalContext": "Gana (6/36 points) classifies instinctive outlook into Deva (gentle/idealistic), Manushya (practical/balanced), and Rakshasa (bold/assertive).",
+      "modernPerspective": "Deva–Rakshasa or Manushya–Rakshasa pairings often simply need appreciation for differing conflict styles—gentle diplomacy paired with direct action.",
+      "lifeAreas": [
+        "Temperament",
+        "Daily Habits",
+        "Communication"
+      ],
+      "impacts": [
+        {
+          "domain": "Communication",
+          "text": "One may prefer quiet harmony while the other prefers direct, unfiltered problem solving."
+        },
+        {
+          "domain": "Lifestyle",
+          "text": "Different social rhythms, routines, or ways of responding to sudden stress."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "High Graha Maitri & Bhakoot",
+          "ruleDetail": "Strong Moon-lord friendship (4–5/5) and favorable Bhakoot (7/7) substantially offset Gana friction."
+        },
+        {
+          "ruleTitle": "High Overall Score",
+          "ruleDetail": "Scores of 24+/36 with clear Nadi indicate the couple balances each other constructively."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "lifestyle",
+          "title": "Mutual Respect for Styles",
+          "description": "Recognize complementary strengths: directness solves bottlenecks while empathy protects the bond.",
+          "timing": "Daily",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "mantra",
+          "title": "Shared Peace Mantra",
+          "description": "Chanting Ganesh or Shiva prayers together invites patience and mutual understanding.",
+          "timing": "Wednesdays / Mondays",
+          "mantraText": "Om Gam Ganapataye Namah",
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Muhurta Chintamani",
+          "referenceNote": "Gana Koota temperament scoring"
+        }
+      ]
+    },
+    {
+      "id": "yoni",
+      "name": "Yoni Dosha (Yoni Vairam)",
+      "sanskritName": "योनि वैर / दोष (Yoni Doṣa)",
+      "scope": "match",
+      "category": "Match Making (Vivaha)",
+      "severityDefault": "low",
+      "primaryPlanets": [
+        "Moon"
+      ],
+      "shortSummary": "Sworn-enemy animal archetype pairing (0/4 points) between the birth nakshatras of Purush and Prakriti.",
+      "formationRule": "Occurs for the 7 classical enemy pairs: Horse–Buffalo, Elephant–Lion, Sheep–Monkey, Serpent–Mongoose, Dog–Deer, Cat–Rat, and Cow–Tiger.",
+      "classicalContext": "Yoni (4/36 points) assesses instinctive affinity, physical comfort, and mutual affection between Purush and Prakriti.",
+      "modernPerspective": "Viewed as a minor-to-moderate compatibility flag; emotional maturity, Venus strength, and overall communication carry far more weight than Yoni alone.",
+      "lifeAreas": [
+        "Affection & Intimacy",
+        "Instinctive Comfort"
+      ],
+      "impacts": [
+        {
+          "domain": "Affection",
+          "text": "Differences in instinctive pace, physical comfort preferences, or spontaneous chemistry."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Supportive Venus & 7th House",
+          "ruleDetail": "Well-placed Venus and harmonious 7th-house lords foster deep lasting affection despite Yoni Vairam."
+        },
+        {
+          "ruleTitle": "Strong Graha Maitri & Overall Guna",
+          "ruleDetail": "High overall compatibility (25+/36) easily softens a 0/4 Yoni score."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "lifestyle",
+          "title": "Open Emotional Check-ins",
+          "description": "Prioritize unhurried conversation, kindness, and mutual understanding of comfort boundaries.",
+          "timing": "Ongoing",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "charity",
+          "title": "Kindness to Animals",
+          "description": "Feed or support animal welfare causes as a symbolic gesture of harmony.",
+          "timing": "Fridays",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Muhurta Chintamani",
+          "referenceNote": "14 Yoni animal compatibility matrix"
+        }
+      ]
+    },
+    {
+      "id": "tara_maitri",
+      "name": "Tara / Maitri Friction",
+      "sanskritName": "तारा एवं ग्रह मैत्री दोष",
+      "scope": "match",
+      "category": "Match Making (Vivaha)",
+      "severityDefault": "low",
+      "primaryPlanets": [
+        "Moon"
+      ],
+      "shortSummary": "Challenging Tara count (0/3) or unfriendly Moon-sign lords (0–0.5/5 Graha Maitri) between Purush and Prakriti.",
+      "formationRule": "Triggered when both directional Tara counts fall in Vipat (3), Pratyari (5), or Naidhana (7), OR when Moon-sign lords are mutual/near enemies.",
+      "classicalContext": "Tara reflects daily flow of luck and mutual ease (3/36), while Graha Maitri reflects mental friendship and shared mindset (5/36).",
+      "modernPerspective": "When mental friendship scores low, couples benefit from deliberately cultivating shared hobbies, rituals, and transparent decision-making.",
+      "lifeAreas": [
+        "Friendship & Mindset",
+        "Daily Harmony",
+        "Mutual Support"
+      ],
+      "impacts": [
+        {
+          "domain": "Mind & Friendship",
+          "text": "Different default ways of processing worry, planning, or prioritizing daily routines."
+        },
+        {
+          "domain": "Timing",
+          "text": "Occasional friction in synchronizing major decisions or travel plans."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Harmonious Lagna & Venus Lords",
+          "ruleDetail": "Friendly Lagna lords and 7th lords between Purush and Prakriti support strong day-to-day partnership."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "lifestyle",
+          "title": "Shared Weekly Rituals",
+          "description": "Dedicate device-free time weekly to appreciate each other's perspective and align goals.",
+          "timing": "Weekly",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "mantra",
+          "title": "Navagraha Peace Prayer",
+          "description": "Simple gratitude and Navagraha Stotram listening fosters balanced planetary temperament.",
+          "timing": "Sundays or full moon days",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Brihat Parashara Hora Shastra",
+          "referenceNote": "Naisargika Maitri (natural planetary friendship)"
+        },
+        {
+          "textName": "Muhurta Chintamani",
+          "referenceNote": "Tara (Dina) Koota scoring"
+        }
+      ]
+    },
+    {
+      "id": "kendradhipati",
+      "name": "Kendradhipati Dosha",
+      "sanskritName": "केन्द्राधिपति दोष (Kendrādhipati Doṣa)",
+      "scope": "natal",
+      "category": "Functional Lordship",
+      "severityDefault": "low",
+      "primaryPlanets": [
+        "Jupiter",
+        "Venus",
+        "Mercury",
+        "Moon"
+      ],
+      "shortSummary": "A natural benefic (most notably Jupiter or Venus) loses some natural grace when owning two angular (Kendra) houses without owning a trine (H1 exempt).",
+      "formationRule": "Per Brihat Parashara Hora Shastra, natural benefics Jupiter (Gemini/Virgo Lagna) and Venus (Cancer/Leo Lagna) owning two Kendras (H4/H7/H10) acquire Kendradhipati Dosha; Mercury is milder (especially when owning H1, which is also a Trikona).",
+      "classicalContext": "When a gentle benefic is tasked with ruling strictly angular houses (action, marriage, career), its pure beneficence shifts toward functional neutrality or strictness—most prominent during its own Mahadasha or Antardasha.",
+      "modernPerspective": "Never a harsh curse: it simply means the planet gives results through responsibility, fairness, and realistic effort rather than effortless luck.",
+      "lifeAreas": [
+        "Marriage & Partnership",
+        "Career & Duty",
+        "Wisdom & Judgment"
+      ],
+      "impacts": [
+        {
+          "domain": "Partnership",
+          "text": "When ruling H7/H10 (e.g., Jupiter for Gemini/Virgo Lagna), relationship or career expectations can carry extra duty or perfectionism."
+        },
+        {
+          "domain": "Timing",
+          "text": "Noticeable mainly during that planet's Mahadasha or Antardasha."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Placed Outside Kendra Houses",
+          "ruleDetail": "Traditional texts note the dosha softens when the planet occupies a non-Kendra house (e.g., 3rd, 5th, 9th, 11th)."
+        },
+        {
+          "ruleTitle": "Own / Exalted Dignity",
+          "ruleDetail": "Own-sign or exalted placement keeps the planet's wisdom constructive."
+        },
+        {
+          "ruleTitle": "Owning the Lagna (H1)",
+          "ruleDetail": "Because the 1st house is both a Kendra and a Trikona, Mercury owning H1 for Gemini/Virgo is exempt from strict Kendradhipati Dosha."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "mantra",
+          "title": "Respect the Planet's Weekday Prayer",
+          "description": "Offer calm gratitude on the planet's weekday (Jupiter: Thursday, Venus: Friday) to align with its highest dharma.",
+          "timing": "Thursdays / Fridays",
+          "mantraText": "Om Brihaspataye Namah / Om Shukraya Namah",
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Fairness Over Perfectionism",
+          "description": "Balance high standards in relationships and career with practical warmth and flexibility.",
+          "timing": "Ongoing",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Brihat Parashara Hora Shastra",
+          "referenceNote": "Chapter 34 — Yogakarakas & Kendradhipati rules"
+        }
+      ]
+    },
+    {
+      "id": "shani_mangal",
+      "name": "Shani–Mangal Dosha",
+      "sanskritName": "शनि–मंगल योग / दोष (Agnimārut / Struggle Yoga)",
+      "scope": "natal",
+      "category": "Planetary Conjunction",
+      "severityDefault": "low",
+      "primaryPlanets": [
+        "Saturn",
+        "Mars"
+      ],
+      "shortSummary": "Saturn (brake, patience, delay) paired with Mars (gas, urgency, action) in the same sign or 1/7 opposition creates push-pull tension and grit.",
+      "formationRule": "Saturn and Mars occupy the same zodiac sign (conjunction) or sit directly opposite each other (1/7 axis). Intensity is strongest within a 10° conjunction orb.",
+      "classicalContext": "Two traditional malefics with opposite temperaments—fire/speed vs ice/delay—test frustration tolerance, patience, and physical pacing.",
+      "modernPerspective": "Channelled constructively, this combination builds extraordinary technical persistence, engineering mastery, and crisis resilience.",
+      "lifeAreas": [
+        "Patience & Drive",
+        "Career Persistence",
+        "Safety & Stress"
+      ],
+      "impacts": [
+        {
+          "domain": "Temperament",
+          "text": "Feeling like pressing the accelerator and brake at the same time—eager to move fast yet meeting slow external timelines."
+        },
+        {
+          "domain": "Health & Safety",
+          "text": "Classic texts advise pacing physical exertion and avoiding frustration-driven haste."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Wide Degree Separation (>12°)",
+          "ruleDetail": "Wide sign separation greatly reduces push-pull friction."
+        },
+        {
+          "ruleTitle": "D9 Navamsa Separation",
+          "ruleDetail": "If Saturn and Mars separate into different signs in D9 Navamsa, inner friction softens meaningfully."
+        },
+        {
+          "ruleTitle": "Jupiter Aspect / Conjunction",
+          "ruleDetail": "Benefic Jupiter overseeing the pair channels energy into calm strategic execution."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "mantra",
+          "title": "Hanuman Chalisa",
+          "description": "Traditional practice honored for balancing both Mars (courage) and Saturn (steadiness).",
+          "timing": "Tuesdays & Saturdays",
+          "mantraText": null,
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Structured Physical Outlet",
+          "description": "Commit to steady strength/endurance routines, avoid rushing in traffic or disputes, and break large projects into disciplined milestones.",
+          "timing": "Daily",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Brihat Parashara Hora Shastra",
+          "referenceNote": "Malefic conjunctions & aspect dynamics"
+        },
+        {
+          "textName": "Saravali",
+          "referenceNote": "Saturn–Mars combinations"
+        }
+      ]
+    },
+    {
+      "id": "surya_shani",
+      "name": "Surya–Shani Dosha",
+      "sanskritName": "सूर्य–शनि दोष (Father–Son Polarity)",
+      "scope": "natal",
+      "category": "Planetary Conjunction",
+      "severityDefault": "moderate",
+      "primaryPlanets": [
+        "Sun",
+        "Saturn"
+      ],
+      "shortSummary": "Sun (authority, ego, father) conjunct or opposite Saturn (duty, restraint, structure) creates tests around recognition, patience, and self-trust.",
+      "formationRule": "Sun and Saturn occupy the same zodiac sign (conjunction) or sit directly opposite each other (1/7 axis).",
+      "classicalContext": "Mythologically father (Surya) and son (Shani), their opposing temperaments often manifest as demanding standards, slow recognition, or differing views with authority figures.",
+      "modernPerspective": "Over time, this aspect builds rock-solid integrity, self-earned leadership, and quiet authority that lasts.",
+      "lifeAreas": [
+        "Career Authority",
+        "Father & Mentors",
+        "Self-Confidence"
+      ],
+      "impacts": [
+        {
+          "domain": "Authority & Father",
+          "text": "High expectations or philosophical differences with father, bosses, or institutional rules."
+        },
+        {
+          "domain": "Career",
+          "text": "Recognition tends to arrive through steady proof and persistence rather than instant shortcuts."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Wide Separation (>12°)",
+          "ruleDetail": "Sign-only pairing far apart in degrees feels noticeably milder."
+        },
+        {
+          "ruleTitle": "D9 Navamsa Separation",
+          "ruleDetail": "When Sun and Saturn move to different signs in D9, inner polarity eases considerably."
+        },
+        {
+          "ruleTitle": "Jupiter Aspect / Dignity",
+          "ruleDetail": "Jupiter's supportive aspect or exalted/own-sign Sun/Saturn stabilizes the dynamic."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "mantra",
+          "title": "Morning Sun Arghya & Patience",
+          "description": "Offer morning water to the rising Sun with calm gratitude and honor elders and workers on Saturdays.",
+          "timing": "Sundays & Saturdays",
+          "mantraText": "Om Suryaya Namah",
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Humility With Self-Worth",
+          "description": "Let consistent craftsmanship speak louder than ego battles with authority figures.",
+          "timing": "Ongoing",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Brihat Jataka",
+          "referenceNote": "Sun–Saturn mutual opposition & conjunction"
+        },
+        {
+          "textName": "Saravali",
+          "referenceNote": "Solar–Saturnine results"
+        }
+      ]
+    },
+    {
+      "id": "papakartari",
+      "name": "Paap Kartari Dosha",
+      "sanskritName": "पापकर्तरी दोष (Pāpakartarī Yoga)",
+      "scope": "natal",
+      "category": "House Hemming",
+      "severityDefault": "moderate",
+      "primaryPlanets": [
+        "Saturn",
+        "Mars",
+        "Rahu",
+        "Ketu",
+        "Sun"
+      ],
+      "shortSummary": "Lagna (House 1) or the Moon is hemmed on both flanking houses (2nd and 12th) strictly by natural malefics, creating a sense of pressure or constriction.",
+      "formationRule": "Both the 2nd house and 12th house from Lagna (or from the Moon) contain natural malefics (Sun, Mars, Saturn, Rahu, or Ketu) with no natural benefic (Jupiter, Venus, Mercury) occupying those flanking houses.",
+      "classicalContext": "'Kartari' means scissors: the vital point (Lagna or Moon) sits between two malefic blades, traditionally describing phases where progress feels tightly boxed in.",
+      "modernPerspective": "Encourages creating breathing room—strong boundaries, supportive community, and steady pacing—so external pressures don't crowd inner calm.",
+      "lifeAreas": [
+        "Vitality & Freedom",
+        "Mind & Emotions",
+        "Pace of Progress"
+      ],
+      "impacts": [
+        {
+          "domain": "Vitality & Pace",
+          "text": "Feeling hemmed in by obligations or needing extra effort to gain momentum during malefic dashas."
+        },
+        {
+          "domain": "Mind",
+          "text": "When around the Moon, sensitivity to competing demands from family, work, and expenses."
+        }
+      ],
+      "cancellations": [
+        {
+          "ruleTitle": "Benefic Inside the Hemmed House",
+          "ruleDetail": "A strong natural benefic (Jupiter, Venus, or Mercury) sitting inside the Lagna or with the Moon strongly protects it."
+        },
+        {
+          "ruleTitle": "Jupiter Aspect on Lagna / Moon",
+          "ruleDetail": "Jupiter's aspect dissolves much of the scissor-like constriction."
+        }
+      ],
+      "remedies": [
+        {
+          "type": "mantra",
+          "title": "Protective Peace Chant",
+          "description": "Regular Gayatri or Shiva Panchakshara chanting cultivates spaciousness and mental calm.",
+          "timing": "Daily (sunrise or evening)",
+          "mantraText": "Om Namah Shivaya",
+          "cautionNote": null
+        },
+        {
+          "type": "lifestyle",
+          "title": "Protective Boundaries",
+          "description": "Simplify over-committed schedules and prioritize restful routines and supportive mentors.",
+          "timing": "Ongoing",
+          "mantraText": null,
+          "cautionNote": null
+        }
+      ],
+      "sources": [
+        {
+          "textName": "Phaladeepika",
+          "referenceNote": "Shubha & Papa Kartari yogas"
+        },
+        {
+          "textName": "Brihat Parashara Hora Shastra",
+          "referenceNote": "Hemmed house evaluation"
+        }
+      ]
+    }
+  ]
+}
