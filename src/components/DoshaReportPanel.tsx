@@ -18,6 +18,7 @@ import type {
   EffectiveDoshaState,
   RemedyType,
 } from '../astro/doshas';
+import { useDisplayLang } from '../context/DisplayLangContext';
 
 const REMEDY_TYPE_LABELS: Record<RemedyType, string> = {
   mantra: 'Mantra',
@@ -203,6 +204,7 @@ export function DoshaReportPanel({
   defaultExpandActive = true,
   showClearGrid = true,
 }: DoshaReportPanelProps) {
+  const { planet } = useDisplayLang();
   const detected = items.filter((d) => d.present);
   const clear = items.filter((d) => !d.present);
   const activeCount = detected.filter((d) => d.effectiveState === 'active').length;
@@ -283,7 +285,7 @@ export function DoshaReportPanel({
           {combustPlanets.length > 0 && (
             <span className="dosha-meta-item">
               <strong>Solar Combustion (Moudhya):</strong>{' '}
-              {combustPlanets.map((c) => `${c.id} (${c.separationDeg.toFixed(2)}°)`).join(', ')}
+              {combustPlanets.map((c) => `${planet(c.id)} (${c.separationDeg.toFixed(2)}°)`).join(', ')}
             </span>
           )}
         </div>

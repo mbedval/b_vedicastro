@@ -14,6 +14,9 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { computeVimshottariDasha } from '../astro/dasha';
+import { analyzeNatalDoshas } from '../astro/doshas';
+import { computeNavamsaChart } from '../astro/navamsa';
+import { buildRemedySchedule } from '../astro/remedySchedule';
 import {
   addDaysToDateStr,
   buildPersonalNavatara,
@@ -34,8 +37,10 @@ import { calculateKundali } from '../astro/kundali';
 import type { KundaliChart } from '../astro/types';
 import { profileToBirthInput } from '../data/savedProfiles';
 import type { SavedProfile } from '../data/savedProfiles';
+import { useDisplayLang } from '../context/DisplayLangContext';
 import { PulseWaveform } from './PulseWaveform';
 import type { PulsePoint } from './PulseWaveform';
+import { RemedyScheduleCard } from './RemedyScheduleCard';
 import { YantraHeatMap } from './YantraHeatMap';
 
 interface VedicGuruViewProps {
@@ -60,6 +65,7 @@ function zoneBadgeClass(zone: ActionZone): string {
 }
 
 export function VedicGuruView({ activeChart, savedProfiles }: VedicGuruViewProps) {
+  const { planet, planetSub, sign } = useDisplayLang();
   const [selectedProfileId, setSelectedProfileId] = useState<string>('');
   const [calendarMode, setCalendarMode] = useState<CalendarMode>('gregorian');
   const [timeframe, setTimeframe] = useState<'month' | 'week' | 'day'>('month');
@@ -129,6 +135,19 @@ export function VedicGuruView({ activeChart, savedProfiles }: VedicGuruViewProps
     const moon = chart.planets.find((p) => p.id === 'Moon')!;
     return buildPersonalNavatara(moon.nakshatraIndex);
   }, [chart]);
+
+  const remedySchedule = useMemo(() => {
+    if (!chart || !dasha || !dayReport) return [];
+    const navamsa = computeNavamsaChart(chart);
+    const natalDoshas = analyzeNatalDoshas(chart, { navamsa, dasha });
+    const targetDays =
+      timeframe === 'day'
+        ? [dayReport]
+        : timeframe === 'week'
+        ? weekDays
+        : monthDays;
+    return buildRemedySchedule(chart, targetDays, natalDoshas.all);
+  }, [chart, dasha, timeframe, dayReport, weekDays, monthDays]);
 
   const filteredNavatara = useMemo(() => {
     if (navataraFilter === 'all') return personalNavatara;
@@ -243,10 +262,10 @@ export function VedicGuruView({ activeChart, savedProfiles }: VedicGuruViewProps
             </h2>
             <p className="chart-meta-line">
               Janma Nakshatra: <strong>{natalMoon.nakshatraName}</strong> (Pada {natalMoon.pada}, Lord{' '}
-              <strong>{natalMoon.nakshatraLord}</strong>) · Moon Sign: <strong>{natalMoon.signName}</strong> · Running:{' '}
+              <strong>{planet(natalMoon.nakshatraLord)}</strong>) · Moon Sign: <strong>{sign(natalMoon.signIndex)}</strong> · Running:{' '}
               <strong>
-                {dasha.currentMahadasha?.lord ?? '—'}–{dasha.currentAntardasha?.lord ?? '—'}
-                {dasha.currentPratyantardasha ? `–${dasha.currentPratyantardasha.lord}` : ''}
+                {dasha.currentMahadasha ? planet(dasha.currentMahadasha.lord) : '—'}–{dasha.currentAntardasha ? planet(dasha.currentAntardasha.lord) : '—'}
+                {dasha.currentPratyantardasha ? `–${planet(dasha.currentPratyantardasha.lord)}` : ''}
               </strong>
             </p>
           </div>
@@ -762,6 +781,23 @@ export function VedicGuruView({ activeChart, savedProfiles }: VedicGuruViewProps
         />
       </div>
 
+      {/* Upcoming Tithis & Personalized Remedy Practice Schedule */}
+      <RemedyScheduleCard
+        schedule={remedySchedule}
+        personName={personName}
+        timeframeLabel={
+          timeframe === 'day'
+            ? dayReport.dateStr
+            : timeframe === 'week'
+            ? `Week of ${weekDays[0]?.dateStr ?? selectedDate}`
+            : calendarMode === 'hindu'
+            ? 'Hindu Paksha Cycle'
+            : `${MONTH_NAMES[viewMonth - 1]} ${viewYear}`
+        }
+        selectedDate={selectedDate}
+        onSelectDate={handleSelectDay}
+      />
+
       {/* Nakshatra-to-Planet Compatibility Table */}
       <div className="table-card">
         <div className="table-header-row">
@@ -771,7 +807,7 @@ export function VedicGuruView({ activeChart, savedProfiles }: VedicGuruViewProps
               Janma Nakshatra × Planet Compatibility ({natalMoon.nakshatraName})
             </h3>
             <p className="section-subtitle">
-              How each planet behaves with your birth Nakshatra Lord ({natalMoon.nakshatraLord}), active Dasha &amp; today&apos;s roles
+              How each planet behaves with your birth Nakshatra Lord ({planet(natalMoon.nakshatraLord)}), active Dasha &amp; today&apos;s roles
             </p>
           </div>
         </div>
@@ -781,7 +817,7 @@ export function VedicGuruView({ activeChart, savedProfiles }: VedicGuruViewProps
             <thead>
               <tr>
                 <th>Planet</th>
-                <th>Relation to {natalMoon.nakshatraLord}</th>
+                <th>Relation to {planet(natalMoon.nakshatraLord)}</th>
                 <th>Active Role / Dasha</th>
                 <th>Financial Guidance</th>
                 <th>Health Guidance</th>
@@ -796,8 +832,8 @@ export function VedicGuruView({ activeChart, savedProfiles }: VedicGuruViewProps
                         {row.symbol}
                       </span>
                       <div>
-                        <div className="graha-name">{row.planet}</div>
-                        <div className="graha-sanskrit">{row.sanskritName}</div>
+                        <div className="graha-name">{planet(row.planet)}</div>
+                        <div className="graha-sanskrit">{planetSub(row.planet)}</div>
                       </div>
                     </div>
                   </td>

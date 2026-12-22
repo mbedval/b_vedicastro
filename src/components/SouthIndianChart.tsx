@@ -1,5 +1,6 @@
 import type { GrahaId, GrahaPosition, KundaliChart } from '../astro/types';
 import { RASHIS } from '../astro/constants';
+import { useDisplayLang } from '../context/DisplayLangContext';
 
 interface SouthIndianChartProps {
   chart: KundaliChart;
@@ -26,11 +27,11 @@ const RASHI_CELL_COORDS: Record<number, { col: number; row: number }> = {
   10: { col: 0, row: 1 }, // Aquarius
 };
 
-function formatPlanetLabel(p: GrahaPosition): string {
+function formatChartMarkers(p: GrahaPosition): string {
   const markers: string[] = [];
   if (p.isRetrograde && p.id !== 'Rahu' && p.id !== 'Ketu') markers.push('R');
   if (p.isCombust) markers.push('*');
-  return `${p.abbr}${markers.length ? `(${markers.join('')})` : ''}`;
+  return markers.length ? `(${markers.join('')})` : '';
 }
 
 export function SouthIndianChart({
@@ -38,6 +39,7 @@ export function SouthIndianChart({
   highlightedGraha,
   onHighlightGraha,
 }: SouthIndianChartProps) {
+  const { planet: planetLabel, planetAbbr, sign, signAbbr } = useDisplayLang();
   const pad = 16;
   const cell = 92; // 4 × 92 = 368
 
@@ -69,7 +71,7 @@ export function SouthIndianChart({
           Rashi (D1)
         </text>
         <text x="200" y="198" textAnchor="middle" className="si-center-lagna">
-          Lagna: {chart.lagna.signName}
+          Lagna: {sign(chart.lagna.signIndex)}
         </text>
         <text x="200" y="216" textAnchor="middle" className="si-center-meta">
           {chart.lagna.dmsInSign.formatted}
@@ -121,9 +123,9 @@ export function SouthIndianChart({
                 dominantBaseline="central"
                 className="si-sign-label"
               >
-                {meta.abbr}
+                {signAbbr(bucket.signIndex)}
                 <title>
-                  {meta.name} ({meta.sanskrit}) — Lord: {meta.lord}
+                  {sign(bucket.signIndex)} — Lord: {planetLabel(meta.lord)}
                 </title>
               </text>
 
@@ -181,9 +183,9 @@ export function SouthIndianChart({
                       fontWeight={isActive ? 700 : 600}
                       className="chart-planet-text"
                     >
-                      {formatPlanetLabel(planet)}
+                      {`${planetAbbr(planet.id)}${formatChartMarkers(planet)}`}
                       <title>
-                        {`${planet.id} (${planet.sanskritName}) · ${planet.signName} ${planet.dmsInSign.formatted} · ${planet.nakshatraName} Pada ${planet.pada}${planet.isRetrograde ? ' · Retrograde' : ''}${planet.isCombust ? ' · Combust' : ''}`}
+                        {`${planetLabel(planet.id)} · ${sign(planet.signIndex)} ${planet.dmsInSign.formatted} · ${planet.nakshatraName} Pada ${planet.pada}${planet.isRetrograde ? ' · Retrograde' : ''}${planet.isCombust ? ' · Combust' : ''}`}
                       </title>
                     </text>
                   </g>

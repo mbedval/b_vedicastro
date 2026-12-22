@@ -1,0 +1,346 @@
+{
+  "version": "1.0.0",
+  "profiles": [
+    {
+      "id": "steve-jobs",
+      "name": "Steve Jobs",
+      "sector": "Technology & Design",
+      "role": "Co-founder, Apple & Pixar",
+      "roddenRating": "AA",
+      "sourceNote": "Official California birth certificate via Astro-Databank",
+      "date": "1955-02-24",
+      "time": "19:15:00",
+      "placeLabel": "San Francisco, California, United States",
+      "latitude": 37.7749,
+      "longitude": -122.4194,
+      "timezone": "America/Los_Angeles",
+      "summaryNote": "Iconic product visionary known for massive rise, 1985 boardroom exile, Pixar/NeXT comeback, and historic Apple renaissance.",
+      "events": [
+        {
+          "id": 1,
+          "eventDate": "1976-04-01",
+          "title": "Co-founded Apple Computer",
+          "category": "Career",
+          "actualRating": "great",
+          "description": "Launched Apple Computer with Steve Wozniak, starting the personal computing revolution."
+        },
+        {
+          "id": 2,
+          "eventDate": "1980-12-12",
+          "title": "Apple IPO Breakthrough",
+          "category": "Finance",
+          "actualRating": "great",
+          "description": "Apple went public, creating massive wealth and global recognition at age 25."
+        },
+        {
+          "id": 3,
+          "eventDate": "1985-09-17",
+          "title": "Forced Out of Apple",
+          "category": "Setback",
+          "actualRating": "worst",
+          "description": "Lost boardroom power struggle and resigned from Apple during intense conflict."
+        },
+        {
+          "id": 4,
+          "eventDate": "1995-11-29",
+          "title": "Toy Story & Pixar IPO",
+          "category": "Finance",
+          "actualRating": "great",
+          "description": "Pixar's blockbuster success and IPO restored Jobs's fortune and creative standing."
+        },
+        {
+          "id": 5,
+          "eventDate": "1997-07-09",
+          "title": "Returned as Apple CEO",
+          "category": "Career",
+          "actualRating": "good",
+          "description": "Came back to save a struggling Apple and kick off its historic turnaround."
+        },
+        {
+          "id": 6,
+          "eventDate": "2003-10-15",
+          "title": "Pancreatic Cancer Diagnosis",
+          "category": "Health",
+          "actualRating": "worst",
+          "description": "Diagnosed with a rare pancreatic neuroendocrine tumor."
+        },
+        {
+          "id": 7,
+          "eventDate": "2007-01-09",
+          "title": "iPhone Launch (Peak Legacy)",
+          "category": "Recognition",
+          "actualRating": "great",
+          "description": "Unveiled the iPhone, reshaping global mobile computing and Apple's valuation."
+        },
+        {
+          "id": 8,
+          "eventDate": "2011-08-24",
+          "title": "Resigned Due to Severe Illness",
+          "category": "Health",
+          "actualRating": "worst",
+          "description": "Stepped down as CEO weeks before passing away on October 5, 2011."
+        }
+      ]
+    },
+    {
+      "id": "albert-einstein",
+      "name": "Albert Einstein",
+      "sector": "Science & Physics",
+      "role": "Theoretical Physicist, Nobel Laureate",
+      "roddenRating": "AA",
+      "sourceNote": "Official Ulm birth record via Astro-Databank",
+      "date": "1879-03-14",
+      "time": "11:30:00",
+      "placeLabel": "Ulm, Baden-Württemberg, Germany",
+      "latitude": 48.4011,
+      "longitude": 9.9876,
+      "timezone": "Europe/Berlin",
+      "summaryNote": "Transformed modern physics with 1905 Annus Mirabilis papers, 1915 General Relativity, and 1921 Nobel Prize.",
+      "events": [
+        {
+          "id": 9,
+          "eventDate": "1902-06-23",
+          "title": "Struggled & Took Patent Clerk Job",
+          "category": "Career",
+          "actualRating": "mixed",
+          "description": "Couldn't find an academic post after graduation; took a humble Bern patent clerk job."
+        },
+        {
+          "id": 10,
+          "eventDate": "1905-06-30",
+          "title": "Annus Mirabilis Miracle Papers",
+          "category": "Recognition",
+          "actualRating": "great",
+          "description": "Published Special Relativity, photoelectric effect & E=mc² in one extraordinary year."
+        },
+        {
+          "id": 11,
+          "eventDate": "1915-11-25",
+          "title": "General Relativity Completed",
+          "category": "Recognition",
+          "actualRating": "great",
+          "description": "Presented field equations of General Relativity in Berlin."
+        },
+        {
+          "id": 12,
+          "eventDate": "1919-02-14",
+          "title": "Divorce & Illness Recovery Period",
+          "category": "Setback",
+          "actualRating": "bad",
+          "description": "Ended difficult first marriage to Mileva Maric following severe 1917–18 illness."
+        },
+        {
+          "id": 13,
+          "eventDate": "1922-11-10",
+          "title": "Awarded Nobel Prize in Physics",
+          "category": "Recognition",
+          "actualRating": "great",
+          "description": "Received the 1921 Nobel Prize in Physics and global fame."
+        },
+        {
+          "id": 14,
+          "eventDate": "1933-10-17",
+          "title": "Exiled from Germany to US",
+          "category": "Setback",
+          "actualRating": "bad",
+          "description": "Renounced German citizenship amid Nazi persecution and relocated to Princeton."
+        }
+      ]
+    },
+    {
+      "id": "bill-gates",
+      "name": "Bill Gates",
+      "sector": "Technology & Philanthropy",
+      "role": "Co-founder, Microsoft",
+      "roddenRating": "A",
+      "sourceNote": "Quoted family record via Astro-Databank",
+      "date": "1955-10-28",
+      "time": "22:00:00",
+      "placeLabel": "Seattle, Washington, United States",
+      "latitude": 47.6062,
+      "longitude": -122.3321,
+      "timezone": "America/Los_Angeles",
+      "summaryNote": "Built global PC software dominance, faced 1998–2000 US antitrust trial, then transitioned to massive global philanthropy.",
+      "events": [
+        {
+          "id": 15,
+          "eventDate": "1975-04-04",
+          "title": "Founded Microsoft",
+          "category": "Career",
+          "actualRating": "great",
+          "description": "Co-founded Microsoft with Paul Allen in Albuquerque."
+        },
+        {
+          "id": 16,
+          "eventDate": "1986-03-13",
+          "title": "Microsoft IPO",
+          "category": "Finance",
+          "actualRating": "great",
+          "description": "IPO propelled Gates to billionaire status shortly thereafter."
+        },
+        {
+          "id": 17,
+          "eventDate": "1995-08-24",
+          "title": "Windows 95 Global Dominance",
+          "category": "Recognition",
+          "actualRating": "great",
+          "description": "Became the richest person in the world as Windows 95 swept global computing."
+        },
+        {
+          "id": 18,
+          "eventDate": "2000-04-03",
+          "title": "US Antitrust Ruling Against Microsoft",
+          "category": "Setback",
+          "actualRating": "bad",
+          "description": "Federal judge ruled Microsoft violated antitrust law; stock tumbled."
+        },
+        {
+          "id": 19,
+          "eventDate": "2008-06-27",
+          "title": "Transitioned to Full-Time Philanthropy",
+          "category": "Career",
+          "actualRating": "good",
+          "description": "Shifted focus to global health and education through the Gates Foundation."
+        },
+        {
+          "id": 20,
+          "eventDate": "2021-05-03",
+          "title": "High-Profile Divorce",
+          "category": "Setback",
+          "actualRating": "bad",
+          "description": "Announced divorce from Melinda French Gates after 27 years of marriage."
+        }
+      ]
+    },
+    {
+      "id": "warren-buffett",
+      "name": "Warren Buffett",
+      "sector": "Finance & Investing",
+      "role": "Chairman, Berkshire Hathaway",
+      "roddenRating": "A",
+      "sourceNote": "Quoted biographical source via Astro-Databank",
+      "date": "1930-08-30",
+      "time": "15:00:00",
+      "placeLabel": "Omaha, Nebraska, United States",
+      "latitude": 41.2565,
+      "longitude": -95.9345,
+      "timezone": "America/Chicago",
+      "summaryNote": "Legendary long-term compounding investor whose career spans decades of market booms, crashes, and enduring wealth growth.",
+      "events": [
+        {
+          "id": 21,
+          "eventDate": "1956-05-01",
+          "title": "Launched Buffett Partnership",
+          "category": "Finance",
+          "actualRating": "good",
+          "description": "Started managing capital independently from Omaha."
+        },
+        {
+          "id": 22,
+          "eventDate": "1965-05-10",
+          "title": "Took Control of Berkshire Hathaway",
+          "category": "Career",
+          "actualRating": "great",
+          "description": "Assumed control of Berkshire, building the foundation of his compounding empire."
+        },
+        {
+          "id": 23,
+          "eventDate": "1974-10-01",
+          "title": "1973–74 Bear Market Drawdown",
+          "category": "Setback",
+          "actualRating": "bad",
+          "description": "Berkshire shares fell over 50% during the severe stagflation bear market."
+        },
+        {
+          "id": 24,
+          "eventDate": "1988-09-01",
+          "title": "Major Coca-Cola Stake (Golden Run)",
+          "category": "Finance",
+          "actualRating": "great",
+          "description": "Flagship investment solidified legendary compounding reputation."
+        },
+        {
+          "id": 25,
+          "eventDate": "2008-09-23",
+          "title": "2008 Global Financial Crisis",
+          "category": "Setback",
+          "actualRating": "mixed",
+          "description": "Heavy market drawdown offset by high-yield crisis rescues (Goldman, GE)."
+        },
+        {
+          "id": 26,
+          "eventDate": "2012-04-17",
+          "title": "Stage 1 Prostate Cancer Diagnosis",
+          "category": "Health",
+          "actualRating": "bad",
+          "description": "Diagnosed and successfully treated with radiation therapy later in 2012."
+        }
+      ]
+    },
+    {
+      "id": "sachin-tendulkar",
+      "name": "Sachin Tendulkar",
+      "sector": "Sports & Athletics",
+      "role": "International Cricketer, Bharat Ratna",
+      "roddenRating": "B",
+      "sourceNote": "Biographical statement attributed to attending doctor",
+      "date": "1973-04-24",
+      "time": "13:00:00",
+      "placeLabel": "Mumbai, Maharashtra, India",
+      "latitude": 19.076,
+      "longitude": 72.8777,
+      "timezone": "Asia/Kolkata",
+      "summaryNote": "Record-setting 24-year cricket career featuring early prodigy debut, peak 1998 domination, 2004–06 injury slump, and 2011 World Cup triumph.",
+      "events": [
+        {
+          "id": 27,
+          "eventDate": "1989-11-15",
+          "title": "International Test Debut at 16",
+          "category": "Career",
+          "actualRating": "great",
+          "description": "Made his celebrated debut for India against Pakistan."
+        },
+        {
+          "id": 28,
+          "eventDate": "1998-04-22",
+          "title": "Desert Storm Peak Dominance",
+          "category": "Recognition",
+          "actualRating": "great",
+          "description": "Delivered one of the greatest single-year batting peaks in cricket history."
+        },
+        {
+          "id": 29,
+          "eventDate": "2004-08-20",
+          "title": "Tennis Elbow Injury & Form Slump",
+          "category": "Health",
+          "actualRating": "bad",
+          "description": "Faced painful surgery, missed tournaments, and public retirement speculation."
+        },
+        {
+          "id": 30,
+          "eventDate": "2010-02-24",
+          "title": "First Ever Men's ODI Double Century",
+          "category": "Recognition",
+          "actualRating": "great",
+          "description": "Scored 200* vs South Africa, breaking a historic barrier."
+        },
+        {
+          "id": 31,
+          "eventDate": "2011-04-02",
+          "title": "Cricket World Cup Victory",
+          "category": "Recognition",
+          "actualRating": "great",
+          "description": "Fulfilled a 22-year dream winning the World Cup in Mumbai."
+        },
+        {
+          "id": 32,
+          "eventDate": "2013-11-16",
+          "title": "Retirement & Bharat Ratna",
+          "category": "Recognition",
+          "actualRating": "great",
+          "description": "Concluded 200th Test and announced India's highest civilian honor."
+        }
+      ]
+    }
+  ]
+}

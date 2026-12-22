@@ -1,4 +1,5 @@
 import type { GrahaId, GrahaPosition, KundaliChart } from '../astro/types';
+import { useDisplayLang } from '../context/DisplayLangContext';
 
 interface NorthIndianChartProps {
   chart: KundaliChart;
@@ -38,11 +39,11 @@ const HOUSE_GEOMETRY: readonly HouseGeometry[] = [
   { house: 12, signX: 292, signY: 89, cx: 292, cy: 44, maxCols: 3 },
 ];
 
-function formatPlanetChip(p: GrahaPosition): string {
+function formatChartMarkers(p: GrahaPosition): string {
   const markers: string[] = [];
   if (p.isRetrograde && p.id !== 'Rahu' && p.id !== 'Ketu') markers.push('R');
   if (p.isCombust) markers.push('*');
-  return `${p.abbr}${markers.length ? `(${markers.join('')})` : ''}`;
+  return markers.length ? `(${markers.join('')})` : '';
 }
 
 function layoutPlanets(
@@ -81,6 +82,7 @@ export function NorthIndianChart({
   highlightedGraha,
   onHighlightGraha,
 }: NorthIndianChartProps) {
+  const { planet: planetLabel, planetAbbr, sign } = useDisplayLang();
   const pad = 16;
   const size = 368;
   const end = pad + size;
@@ -136,7 +138,7 @@ export function NorthIndianChart({
               >
                 {houseData.signNumber}
                 <title>
-                  House {houseData.house}: {houseData.signName} ({houseData.signSanskrit}) — Lord: {houseData.signLord}
+                  House {houseData.house}: {sign(houseData.signIndex)} — Lord: {planetLabel(houseData.signLord)}
                 </title>
               </text>
 
@@ -188,9 +190,9 @@ export function NorthIndianChart({
                       fontWeight={isActive ? 700 : 600}
                       className="chart-planet-text"
                     >
-                      {formatPlanetChip(planet)}
+                      {`${planetAbbr(planet.id)}${formatChartMarkers(planet)}`}
                       <title>
-                        {`${planet.id} (${planet.sanskritName}) · ${planet.signName} ${planet.dmsInSign.formatted} · ${planet.nakshatraName} Pada ${planet.pada}${planet.isRetrograde ? ' · Retrograde' : ''}${planet.isCombust ? ' · Combust' : ''}`}
+                        {`${planetLabel(planet.id)} · ${sign(planet.signIndex)} ${planet.dmsInSign.formatted} · ${planet.nakshatraName} Pada ${planet.pada}${planet.isRetrograde ? ' · Retrograde' : ''}${planet.isCombust ? ' · Combust' : ''}`}
                       </title>
                     </text>
                   </g>

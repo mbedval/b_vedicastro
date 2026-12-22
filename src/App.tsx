@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
-import { BookmarkCheck, Printer, Trash2, Users } from 'lucide-react';
+import { BookmarkCheck, Languages, Printer, Trash2, Users } from 'lucide-react';
 import { computeVimshottariDasha } from './astro/dasha';
 import type { DashaYearBasis } from './astro/dasha';
 import { analyzeNatalDoshas } from './astro/doshas';
 import { calculateKundali } from './astro/kundali';
 import { computeNavamsaChart } from './astro/navamsa';
 import type { BirthInput, ChartStyle, GrahaId, KundaliChart } from './astro/types';
+import { useDisplayLang } from './context/DisplayLangContext';
+import { BacktestLabView } from './components/BacktestLabView';
 import { BirthForm } from './components/BirthForm';
 import { ChartSummary } from './components/ChartSummary';
 import { DoshaLibraryView } from './components/DoshaLibraryView';
@@ -24,7 +26,7 @@ import {
 } from './data/savedProfiles';
 import type { SavedProfile } from './data/savedProfiles';
 
-type AppTab = 'kundali' | 'guru' | 'match' | 'library';
+type AppTab = 'kundali' | 'guru' | 'match' | 'backtest' | 'library';
 
 const INITIAL_INPUT: BirthInput = {
   name: '',
@@ -62,6 +64,7 @@ function computeSafe(input: BirthInput): { chart: KundaliChart | null; error: st
 }
 
 export function App() {
+  const { lang, setLang, sign } = useDisplayLang();
   const [activeTab, setActiveTab] = useState<AppTab>('kundali');
   const [formInput, setFormInput] = useState<BirthInput>(INITIAL_INPUT);
   const [submittedInput, setSubmittedInput] = useState<BirthInput>(INITIAL_INPUT);
@@ -206,11 +209,46 @@ export function App() {
             <button
               type="button"
               role="tab"
+              aria-selected={activeTab === 'backtest'}
+              className={`seg-btn${activeTab === 'backtest' ? ' is-active' : ''}`}
+              onClick={() => setActiveTab('backtest')}
+            >
+              Backtest Lab
+            </button>
+            <button
+              type="button"
+              role="tab"
               aria-selected={activeTab === 'library'}
               className={`seg-btn${activeTab === 'library' ? ' is-active' : ''}`}
               onClick={() => setActiveTab('library')}
             >
               Dosha Library
+            </button>
+          </div>
+          <div
+            className="segmented lang-segmented"
+            role="radiogroup"
+            aria-label="Planet and zodiac naming language"
+            title="Switch planet & zodiac names between English (Mercury/Gemini) and Hindi (Budh/Mithun)"
+          >
+            <span className="lang-icon" aria-hidden="true"><Languages size={13} /></span>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={lang === 'en'}
+              className={`seg-btn${lang === 'en' ? ' is-active' : ''}`}
+              onClick={() => setLang('en')}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={lang === 'hi'}
+              className={`seg-btn${lang === 'hi' ? ' is-active' : ''}`}
+              onClick={() => setLang('hi')}
+            >
+              Hindi
             </button>
           </div>
           {(activeTab !== 'kundali' || chart) && (
@@ -233,6 +271,13 @@ export function App() {
       ) : activeTab === 'match' ? (
         <main>
           <MatchMakingView
+            savedProfiles={savedProfiles}
+            onSaveChart={handleSaveChartDirect}
+          />
+        </main>
+      ) : activeTab === 'backtest' ? (
+        <main>
+          <BacktestLabView
             savedProfiles={savedProfiles}
             onSaveChart={handleSaveChartDirect}
           />
@@ -293,7 +338,7 @@ export function App() {
                       >
                         <div className="saved-item-name">{profile.displayName}</div>
                         <div className="saved-item-meta mono">
-                          {profile.lagnaSign} · {profile.moonSign} ({profile.date})
+                          {sign(profile.lagnaSign)} · {sign(profile.moonSign)} ({profile.date})
                         </div>
                       </button>
                       <button
@@ -333,7 +378,7 @@ export function App() {
                       </h3>
                       <p className="section-subtitle">
                         {division === 'D9'
-                          ? `${navamsa?.chart.lagna.signName ?? ''} Navamsa Lagna · Marriage, dharma & planetary strength`
+                          ? `${navamsa ? sign(navamsa.chart.lagna.signIndex) : ''} Navamsa Lagna · Marriage, dharma & planetary strength`
                           : chartStyle === 'north'
                           ? 'North Indian diamond · Houses fixed counter-clockwise'
                           : 'South Indian square · Signs fixed clockwise'}

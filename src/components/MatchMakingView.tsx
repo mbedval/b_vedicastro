@@ -26,6 +26,7 @@ import type {
 import type { AyanamshaType, BirthInput, ChartStyle, GrahaId, KundaliChart, NodeType } from '../astro/types';
 import { profileToBirthInput } from '../data/savedProfiles';
 import type { SavedProfile } from '../data/savedProfiles';
+import { useDisplayLang } from '../context/DisplayLangContext';
 import { BirthForm } from './BirthForm';
 import { DoshaReportPanel } from './DoshaReportPanel';
 import { NorthIndianChart } from './NorthIndianChart';
@@ -173,6 +174,7 @@ function FriendshipTableRows({
   p1Label: string;
   p2Label: string;
 }) {
+  const { planet, planetAbbr, sign } = useDisplayLang();
   return (
     <>
       {rows.map((row) => (
@@ -183,31 +185,33 @@ function FriendshipTableRows({
                 {row.symbol}
               </span>
               <div>
-                <div className="graha-name">{row.label}</div>
+                <div className="graha-name">
+                  {row.key.startsWith('planet-') ? planet(row.label) : row.label}
+                </div>
                 <div className="graha-sanskrit">{row.sublabel}</div>
               </div>
             </div>
           </td>
           <td>
             <div className="sign-name">
-              {row.partner1Sign} <span className="pada-chip">H{row.partner1House}</span>
+              {sign(row.partner1Sign)} <span className="pada-chip">H{row.partner1House}</span>
             </div>
-            <div className="sign-sanskrit">Lord: {row.partner1Lord}</div>
+            <div className="sign-sanskrit">Lord: {planet(row.partner1Lord)}</div>
           </td>
           <td>
             <div className="sign-name">
-              {row.partner2Sign} <span className="pada-chip">H{row.partner2House}</span>
+              {sign(row.partner2Sign)} <span className="pada-chip">H{row.partner2House}</span>
             </div>
-            <div className="sign-sanskrit">Lord: {row.partner2Lord}</div>
+            <div className="sign-sanskrit">Lord: {planet(row.partner2Lord)}</div>
           </td>
           <td className="center-col mono">{row.relativeAxis}</td>
           <td>
             <div className="rel-pair" title={`${p1Label} lord → ${p2Label} lord and reverse`}>
               <span className={getRelationPillCls(row.p1ToP2)}>
-                {row.partner1Lord.slice(0, 2)}→{row.partner2Lord.slice(0, 2)}: {row.p1ToP2}
+                {planetAbbr(row.partner1Lord)}→{planetAbbr(row.partner2Lord)}: {row.p1ToP2}
               </span>
               <span className={getRelationPillCls(row.p2ToP1)}>
-                {row.partner2Lord.slice(0, 2)}→{row.partner1Lord.slice(0, 2)}: {row.p2ToP1}
+                {planetAbbr(row.partner2Lord)}→{planetAbbr(row.partner1Lord)}: {row.p2ToP1}
               </span>
             </div>
           </td>
@@ -283,6 +287,7 @@ function SavedProfilePicker({
   onSelect: (profileId: string) => void;
   onSaveCurrent: () => void;
 }) {
+  const { sign } = useDisplayLang();
   return (
     <div className="saved-picker-box">
       <div className="saved-picker-head">
@@ -313,7 +318,7 @@ function SavedProfilePicker({
           <option value="">Choose from saved users ({profiles.length})…</option>
           {profiles.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.displayName} — {p.lagnaSign} / {p.moonSign} ({p.date})
+              {p.displayName} — {sign(p.lagnaSign)} / {sign(p.moonSign)} ({p.date})
             </option>
           ))}
         </select>
@@ -323,6 +328,7 @@ function SavedProfilePicker({
 }
 
 export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewProps) {
+  const { planet, sign } = useDisplayLang();
   const [p1Form, setP1Form] = useState<BirthInput>(INITIAL_FIRST);
   const [p2Form, setP2Form] = useState<BirthInput>(INITIAL_SECOND);
   const [selectedId1, setSelectedId1] = useState<string>('');
@@ -654,11 +660,11 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
                     <div className="partner-chip-grid">
                       <div>
                         <span className="stat-label">Lagna</span>
-                        <div className="partner-chip-val">{item.chart.lagna.signName}</div>
+                        <div className="partner-chip-val">{sign(item.chart.lagna.signIndex)}</div>
                       </div>
                       <div>
                         <span className="stat-label">Moon (Rashi)</span>
-                        <div className="partner-chip-val">{moon.signName}</div>
+                        <div className="partner-chip-val">{sign(moon.signIndex)}</div>
                       </div>
                       <div>
                         <span className="stat-label">Nakshatra</span>
@@ -807,7 +813,7 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
                     <div key={r.key} className="highlight-chip">
                       <span className="graha-symbol" style={{ color: r.color }}>{r.symbol}</span>
                       <span>
-                        <strong>{r.label}</strong> ({r.partner1Lord} / {r.partner2Lord})
+                        <strong>{r.key.startsWith('planet-') ? planet(r.label) : r.label}</strong> ({planet(r.partner1Lord)} / {planet(r.partner2Lord)})
                       </span>
                     </div>
                   ))}
@@ -828,7 +834,7 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
                     <div key={r.key} className="highlight-chip">
                       <span className="graha-symbol" style={{ color: r.color }}>{r.symbol}</span>
                       <span>
-                        <strong>{r.label}</strong> ({r.partner1Lord} / {r.partner2Lord})
+                        <strong>{r.key.startsWith('planet-') ? planet(r.label) : r.label}</strong> ({planet(r.partner1Lord)} / {planet(r.partner2Lord)})
                       </span>
                     </div>
                   ))}
@@ -853,7 +859,7 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
                     <div key={r.key} className="highlight-chip">
                       <span className="graha-symbol" style={{ color: r.color }}>{r.symbol}</span>
                       <span>
-                        <strong>{r.label}</strong> ({r.partner1Lord} / {r.partner2Lord})
+                        <strong>{r.key.startsWith('planet-') ? planet(r.label) : r.label}</strong> ({planet(r.partner1Lord)} / {planet(r.partner2Lord)})
                       </span>
                     </div>
                   ))}
@@ -957,7 +963,7 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
               <div className="couple-charts-grid">
                 <div className="couple-chart-box">
                   <div className="couple-chart-title">
-                    {purushDisplay} — {report.partner1.lagna.signName} Lagna
+                    {purushDisplay} — {sign(report.partner1.lagna.signIndex)} Lagna
                   </div>
                   {chartStyle === 'north' ? (
                     <NorthIndianChart
@@ -976,7 +982,7 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
 
                 <div className="couple-chart-box">
                   <div className="couple-chart-title">
-                    {prakritiDisplay} — {report.partner2.lagna.signName} Lagna
+                    {prakritiDisplay} — {sign(report.partner2.lagna.signIndex)} Lagna
                   </div>
                   {chartStyle === 'north' ? (
                     <NorthIndianChart

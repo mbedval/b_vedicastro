@@ -1,5 +1,6 @@
 import type { NavamsaChartResult } from '../astro/navamsa';
 import type { GrahaId, KundaliChart } from '../astro/types';
+import { useDisplayLang } from '../context/DisplayLangContext';
 
 interface PlanetTableProps {
   chart: KundaliChart;
@@ -21,6 +22,7 @@ export function PlanetTable({
   highlightedGraha,
   onHighlightGraha,
 }: PlanetTableProps) {
+  const { planet, planetSub, sign, signSub } = useDisplayLang();
   const { lagna, planets } = chart;
 
   return (
@@ -66,14 +68,14 @@ export function PlanetTable({
                 </div>
               </td>
               <td>
-                <div className="sign-name">{lagna.signName}</div>
-                <div className="sign-sanskrit">{lagna.signSanskrit}</div>
+                <div className="sign-name">{sign(lagna.signIndex)}</div>
+                <div className="sign-sanskrit">{signSub(lagna.signIndex)}</div>
               </td>
               <td className="num-col mono">{lagna.dmsInSign.formatted}</td>
               <td className="center-col mono">1</td>
               {navamsa && (
                 <td>
-                  <span className="sign-name">{navamsa.chart.lagna.signName}</span>{' '}
+                  <span className="sign-name">{sign(navamsa.chart.lagna.signIndex)}</span>{' '}
                   {navamsa.vargottama.lagna && (
                     <span className="pada-chip" title="Vargottama (same sign in D1 and D9)">V</span>
                   )}
@@ -83,7 +85,7 @@ export function PlanetTable({
                 <span className="nak-name">{lagna.nakshatraName}</span>{' '}
                 <span className="pada-chip">P{lagna.pada}</span>
               </td>
-              <td className="muted-cell">{lagna.nakshatraLord}</td>
+              <td className="muted-cell">{planet(lagna.nakshatraLord)}</td>
               <td className="center-col muted-cell">—</td>
               <td className="muted-cell">—</td>
             </tr>
@@ -108,24 +110,24 @@ export function PlanetTable({
                       </span>
                       <div>
                         <div className="graha-name">
-                          {p.id}
+                          {planet(p.id)}
                           {p.isCombust && (
                             <span className="combust-mark" title="Combust (Astangata)">*</span>
                           )}
                         </div>
-                        <div className="graha-sanskrit">{p.sanskritName}</div>
+                        <div className="graha-sanskrit">{planetSub(p.id)}</div>
                       </div>
                     </div>
                   </td>
                   <td>
-                    <div className="sign-name">{p.signName}</div>
-                    <div className="sign-sanskrit">{p.signSanskrit}</div>
+                    <div className="sign-name">{sign(p.signIndex)}</div>
+                    <div className="sign-sanskrit">{signSub(p.signIndex)}</div>
                   </td>
                   <td className="num-col mono">{p.dmsInSign.formatted}</td>
                   <td className="center-col mono">{p.house}</td>
                   {navamsa && (
                     <td>
-                      <span className="sign-name">{navamsa.d9SignNameByGraha[p.id]}</span>{' '}
+                      <span className="sign-name">{sign(navamsa.d9SignByGraha[p.id])}</span>{' '}
                       {navamsa.vargottama.planets.includes(p.id) && (
                         <span className="pada-chip" title="Vargottama (same sign in D1 and D9)">V</span>
                       )}
@@ -135,7 +137,7 @@ export function PlanetTable({
                     <span className="nak-name">{p.nakshatraName}</span>{' '}
                     <span className="pada-chip">P{p.pada}</span>
                   </td>
-                  <td className="muted-cell">{p.nakshatraLord}</td>
+                  <td className="muted-cell">{planet(p.nakshatraLord)}</td>
                   <td className="center-col">
                     {p.id === 'Sun' || p.id === 'Moon' ? (
                       <span className="motion-badge motion-direct">Direct</span>

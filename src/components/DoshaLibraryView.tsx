@@ -7,10 +7,12 @@ import {
 } from '../astro/doshas';
 import type { DoshaScope } from '../astro/doshas';
 import { DoshaKnowledgeBody } from './DoshaReportPanel';
+import { useDisplayLang } from '../context/DisplayLangContext';
 
 type ScopeFilter = 'all' | DoshaScope;
 
 export function DoshaLibraryView() {
+  const { planet } = useDisplayLang();
   const [scope, setScope] = useState<ScopeFilter>('all');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string>(ALL_DOSHA_ENTRIES[0]?.id ?? 'manglik');
@@ -143,7 +145,7 @@ export function DoshaLibraryView() {
               <div className="library-tags">
                 {activeEntry.primaryPlanets.map((p) => (
                   <span key={p} className="pada-chip">
-                    {p}
+                    {planet(p)}
                   </span>
                 ))}
                 {activeEntry.lifeAreas.map((area) => (

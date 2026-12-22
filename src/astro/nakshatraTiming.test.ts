@@ -7,6 +7,7 @@ import {
   computeHinduPakshaCycle,
   computeNakshatraPlanetCompatibility,
   computeWeekTiming,
+  computeWeeklyPlanetMatrix,
 } from './nakshatraTiming';
 import { computeVimshottariDasha } from './dasha';
 
@@ -83,5 +84,25 @@ describe('Nakshatra timing & Vedic Guru engine', () => {
     expect(nav[1].nakshatras).toEqual(['Punarvasu', 'Vishakha', 'Purva Bhadrapada']);
     expect(nav[6].tara.name).toBe('Naidhana');
     expect(nav[6].nakshatras).toEqual(['Uttara Phalguni', 'Uttara Ashadha', 'Krittika']);
+  });
+
+  it('builds a 9-planet × 7-day weekly Benefic/Neutral/Malefic matrix', () => {
+    const dasha = computeVimshottariDasha(MUKESH_CHART, {
+      asOfDate: new Date('2026-12-22T00:00:00Z'),
+    });
+    const matrix = computeWeeklyPlanetMatrix(MUKESH_CHART, '2026-12-21', dasha, '2026-12-22');
+    expect(matrix.weekDays).toHaveLength(7);
+    expect(matrix.weekDays.filter((d) => d.isToday)).toHaveLength(1);
+    expect(matrix.rows).toHaveLength(9);
+    for (const row of matrix.rows) {
+      expect(row.cells).toHaveLength(7);
+      for (const cell of row.cells) {
+        expect(['benefic', 'neutral', 'malefic']).toContain(cell.polarity);
+        expect(cell.houseFromMoon).toBeGreaterThanOrEqual(1);
+        expect(cell.houseFromMoon).toBeLessThanOrEqual(12);
+      }
+    }
+    expect(matrix.rows.find((r) => r.planet === 'Saturn')?.dashaTag).toBe('MD');
+    expect(matrix.rows.find((r) => r.planet === 'Rahu')?.dashaTag).toBe('AD');
   });
 });

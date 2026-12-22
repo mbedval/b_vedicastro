@@ -1,4 +1,5 @@
 import type { KundaliChart } from '../astro/types';
+import { useDisplayLang } from '../context/DisplayLangContext';
 
 interface ChartSummaryProps {
   chart: KundaliChart;
@@ -11,6 +12,7 @@ function formatCoords(lat: number, lon: number): string {
 }
 
 export function ChartSummary({ chart }: ChartSummaryProps) {
+  const { planet, sign, signSub } = useDisplayLang();
   const sun = chart.planets.find((p) => p.id === 'Sun')!;
   const moon = chart.planets.find((p) => p.id === 'Moon')!;
   const utcIso = chart.utcDate.toISOString().replace('T', ' ').slice(0, 19);
@@ -39,23 +41,23 @@ export function ChartSummary({ chart }: ChartSummaryProps) {
       <div className="summary-stats">
         <div className="stat-box">
           <span className="stat-label">Lagna (Ascendant)</span>
-          <span className="stat-value">{chart.lagna.signName}</span>
-          <span className="stat-detail mono">{chart.lagna.dmsInSign.short} · {chart.lagna.signSanskrit}</span>
+          <span className="stat-value">{sign(chart.lagna.signIndex)}</span>
+          <span className="stat-detail mono">{chart.lagna.dmsInSign.short} · {signSub(chart.lagna.signIndex)}</span>
         </div>
         <div className="stat-box">
           <span className="stat-label">Moon Sign (Rashi)</span>
-          <span className="stat-value">{moon.signName}</span>
-          <span className="stat-detail mono">{moon.dmsInSign.short} · {moon.signSanskrit}</span>
+          <span className="stat-value">{sign(moon.signIndex)}</span>
+          <span className="stat-detail mono">{moon.dmsInSign.short} · {signSub(moon.signIndex)}</span>
         </div>
         <div className="stat-box">
           <span className="stat-label">Birth Nakshatra</span>
           <span className="stat-value">{moon.nakshatraName}</span>
-          <span className="stat-detail">Pada {moon.pada} · Lord {moon.nakshatraLord}</span>
+          <span className="stat-detail">Pada {moon.pada} · Lord {planet(moon.nakshatraLord)}</span>
         </div>
         <div className="stat-box">
           <span className="stat-label">Sun Sign</span>
-          <span className="stat-value">{sun.signName}</span>
-          <span className="stat-detail mono">{sun.dmsInSign.short} · {sun.signSanskrit}</span>
+          <span className="stat-value">{sign(sun.signIndex)}</span>
+          <span className="stat-detail mono">{sun.dmsInSign.short} · {signSub(sun.signIndex)}</span>
         </div>
         <div className="stat-box">
           <span className="stat-label">Ayanamsha</span>

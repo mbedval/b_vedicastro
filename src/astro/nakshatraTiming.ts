@@ -720,6 +720,199 @@ export function computeWeekTiming(
  * Complete compatibility matrix between the individual's Janma Nakshatra Lord
  * and all 9 Grahas, annotated with running Dasha and today's transit roles.
  */
+export interface PlanetDayCell {
+  dateStr: string;
+  score: number;
+  polarity: 'benefic' | 'neutral' | 'malefic';
+  label: 'Benefic' | 'Neutral' | 'Malefic';
+  transitSignName: string;
+  houseFromMoon: number;
+  reason: string;
+}
+
+export interface PlanetWeekRow {
+  planet: GrahaId;
+  sanskritName: string;
+  symbol: string;
+  color: string;
+  dashaTag: 'MD' | 'AD' | 'PD' | null;
+  avgScore: number;
+  overallPolarity: 'benefic' | 'neutral' | 'malefic';
+  cells: PlanetDayCell[];
+}
+
+export interface WeeklyPlanetMatrix {
+  weekDays: { dateStr: string; weekdayShort: string; dayMonth: string; isToday: boolean }[];
+  rows: PlanetWeekRow[];
+}
+
+// Classical Vedic Gochar (transit) favorable houses from Natal Moon
+const GOCHAR_BENEFIC_HOUSES: Record<GrahaId, number[]> = {
+  Sun:     [3, 6, 10, 11],
+  Moon:    [1, 3, 6, 7, 10, 11],
+  Mars:    [3, 6, 11],
+  Mercury: [2, 4, 6, 8, 10, 11],
+  Jupiter: [2, 5, 7, 9, 11],
+  Venus:   [1, 2, 3, 4, 5, 8, 9, 11, 12],
+  Saturn:  [3, 6, 11],
+  Rahu:    [3, 6, 11],
+  Ketu:    [3, 6, 11],
+};
+
+const PLANET_BODY_MAP: Partial<Record<GrahaId, Astronomy.Body>> = {
+  Sun: Astronomy.Body.Sun,
+  Moon: Astronomy.Body.Moon,
+  Mars: Astronomy.Body.Mars,
+  Mercury: Astronomy.Body.Mercury,
+  Jupiter: Astronomy.Body.Jupiter,
+  Venus: Astronomy.Body.Venus,
+  Saturn: Astronomy.Body.Saturn,
+};
+
+function getPlanetTransitSign(
+  utcDate: Date,
+  planetId: GrahaId,
+  ayanamshaType: KundaliChart['input']['ayanamsha']
+): number {
+  const t = Astronomy.MakeTime(utcDate);
+  const ayan = computeAyanamsha(t, ayanamshaType);
+  let tropDeg: number;
+  if (planetId === 'Rahu' || planetId === 'Ketu') {
+    const tc = t.tt / 36525.0;
+    const meanRahu = normalizeDeg(
+      125.0445479 - 1934.1362891 * tc + 0.0020754 * tc * tc
+    );
+    tropDeg = planetId === 'Ketu' ? normalizeDeg(meanRahu + 180) : meanRahu;
+  } else {
+    tropDeg = normalizeDeg(
+      Astronomy.Ecliptic(Astronomy.GeoVector(PLANET_BODY_MAP[planetId]!, t, true)).elon
+    );
+  }
+  const sidDeg = normalizeDeg(tropDeg - ayan);
+  return Math.floor(sidDeg / 30);
+}
+
+/**
+ * Builds a 9-planet × 7-day weekly spectrum matrix showing whether each planet
+ * behaves as Benefic, Neutral, or Malefic each day based on classical Gochar
+ * (transit house from Natal Moon), Janma Nakshatra friendship, weekday/Moon-star
+ * resonance, and running Vimshottari Dasha.
+ */
+export function computeWeeklyPlanetMatrix(
+  chart: KundaliChart,
+  weekStartDateStr: string,
+  dashaTimeline?: VimshottariTimeline,
+  todayRefStr?: string
+): WeeklyPlanetMatrix {
+  const natalMoon = chart.planets.find((p) => p.id === 'Moon')!;
+  const janmaLord = natalMoon.nakshatraLord;
+  const dasha =
+    dashaTimeline ??
+    computeVimshottariDasha(chart, { asOfDate: new Date(`${weekStartDateStr}T12:00:00Z`) });
+  const nowStr =
+    todayRefStr ??
+    new Date().toISOString().slice(0, 10);
+
+  const monthAbbr = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const dayReports = Array.from({ length: 7 }, (_, i) => {
+    const dateStr = addDaysToDateStr(weekStartDateStr, i);
+    const noonUtc = localDateTimeToUtc(dateStr, '12:00:00', chart.input.timezone).utcDate;
+    const [yy, mm, dd] = dateStr.split('-').map(Number);
+    const weekdayIdx = new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay();
+    const sky = getTransitMoonAndSun(noonUtc, chart.input.ayanamsha);
+    return {
+      dateStr,
+      noonUtc,
+      weekdayShort: VARA_NAMES[weekdayIdx].slice(0, 3),
+      weekdayLord: VARA_LORDS[weekdayIdx],
+      moonNakLord: NAKSHATRAS[sky.moonNakshatraIndex].lord,
+      dayMonth: `${dd} ${monthAbbr[mm - 1]}`,
+      isToday: dateStr === nowStr,
+    };
+  });
+
+  const rows: PlanetWeekRow[] = GRAHA_ORDER.map((planet) => {
+    const meta = GRAHA_META[planet];
+    const dashaTag: 'MD' | 'AD' | 'PD' | null =
+      dasha.currentMahadasha?.lord === planet
+        ? 'MD'
+        : dasha.currentAntardasha?.lord === planet
+        ? 'AD'
+        : dasha.currentPratyantardasha?.lord === planet
+        ? 'PD'
+        : null;
+
+    const relJanma = getNaturalRelation(janmaLord, planet);
+
+    const cells: PlanetDayCell[] = dayReports.map((day) => {
+      const signIdx = getPlanetTransitSign(day.noonUtc, planet, chart.input.ayanamsha);
+      const houseFromMoon = ((signIdx - natalMoon.signIndex + 12) % 12) + 1;
+      const isGocharGood = GOCHAR_BENEFIC_HOUSES[planet].includes(houseFromMoon);
+      const isGocharTough = houseFromMoon === 8 || houseFromMoon === 12 || (houseFromMoon === 4 && planet !== 'Mercury' && planet !== 'Venus');
+
+      const varaRel = getNaturalRelation(planet, day.weekdayLord);
+      const nakRel = getNaturalRelation(planet, day.moonNakLord);
+      const isVaraSelf = planet === day.weekdayLord;
+      const isNakSelf = planet === day.moonNakLord;
+
+      const score = clamp(
+        50 +
+          (isGocharGood ? 20 : isGocharTough ? -18 : -2) +
+          relationBoost(relJanma, 8) +
+          (isVaraSelf ? 12 : relationBoost(varaRel, 9)) +
+          (isNakSelf ? 10 : relationBoost(nakRel, 7)) +
+          (dashaTag === 'MD' ? 6 : dashaTag === 'AD' ? 4 : dashaTag === 'PD' ? 2 : 0)
+      );
+
+      const polarity: 'benefic' | 'neutral' | 'malefic' =
+        score >= 60 ? 'benefic' : score <= 42 ? 'malefic' : 'neutral';
+      const label =
+        polarity === 'benefic' ? 'Benefic' : polarity === 'malefic' ? 'Malefic' : 'Neutral';
+
+      const parts = [
+        `${RASHIS[signIdx].name} (H${houseFromMoon} from Moon, ${isGocharGood ? 'good Gochar' : isGocharTough ? 'challenging Gochar' : 'mixed Gochar'})`,
+        isVaraSelf ? 'Rules weekday' : `Weekday lord ${day.weekdayLord} (${varaRel})`,
+        isNakSelf ? 'Rules Moon star' : `Moon star lord ${day.moonNakLord} (${nakRel})`,
+      ];
+
+      return {
+        dateStr: day.dateStr,
+        score,
+        polarity,
+        label,
+        transitSignName: RASHIS[signIdx].name,
+        houseFromMoon,
+        reason: parts.join(' · '),
+      };
+    });
+
+    const avgScore = Math.round(cells.reduce((s, c) => s + c.score, 0) / cells.length);
+    const overallPolarity: 'benefic' | 'neutral' | 'malefic' =
+      avgScore >= 60 ? 'benefic' : avgScore <= 42 ? 'malefic' : 'neutral';
+
+    return {
+      planet,
+      sanskritName: meta.sanskritName,
+      symbol: meta.symbol,
+      color: meta.color,
+      dashaTag,
+      avgScore,
+      overallPolarity,
+      cells,
+    };
+  });
+
+  return {
+    weekDays: dayReports.map(({ dateStr, weekdayShort, dayMonth, isToday }) => ({
+      dateStr,
+      weekdayShort,
+      dayMonth,
+      isToday,
+    })),
+    rows,
+  };
+}
+
 export function computeNakshatraPlanetCompatibility(
   chart: KundaliChart,
   today: DailyTimingReport,

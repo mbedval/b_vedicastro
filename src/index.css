@@ -852,6 +852,18 @@ body {
   flex-wrap: wrap;
 }
 
+.lang-segmented {
+  align-items: center;
+}
+
+.lang-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-soft);
+  padding-left: 0.35rem;
+  padding-right: 0.1rem;
+}
+
 /* Match Making Module */
 .match-page {
   display: flex;
@@ -2682,8 +2694,434 @@ body {
   color: var(--ink);
 }
 
+.remedy-schedule-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.remedy-dosha-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.remedy-chips-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-right: 0.15rem;
+}
+
+.remedy-day-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.24rem;
+}
+
+.remedy-row-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.remedy-row-item {
+  font-size: 0.77rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.remedy-inline-mantra {
+  color: var(--accent);
+  font-size: 0.72rem;
+}
+
+.remind-ics-btn {
+  padding: 0.28rem 0.52rem;
+  font-size: 0.71rem;
+  white-space: nowrap;
+}
+
+/* Backtest Lab Module */
+.bt-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.bt-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.bt-portfolio-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(150px, 1fr));
+  gap: 0.65rem;
+}
+
+.bt-selector-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.bt-ref-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.bt-profile-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s ease;
+}
+
+.bt-profile-pill:hover {
+  border-color: var(--accent);
+}
+
+.bt-profile-pill.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(154, 52, 18, 0.12);
+}
+
+.bt-pill-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.bt-pill-meta {
+  font-size: 0.67rem;
+  color: var(--ink-muted);
+}
+
+.bt-saved-wrap {
+  min-width: 215px;
+}
+
+.bt-subject-card .summary-stats {
+  margin-top: 0.9rem;
+}
+
+/* Colored 120-Year Spectrum */
+.bt-spectrum-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bt-md-row {
+  display: grid;
+  grid-template-columns: 122px minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.bt-md-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+
+.bt-md-title {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+.bt-md-years {
+  font-size: 0.66rem;
+  color: var(--ink-soft);
+}
+
+.bt-sub-bar {
+  display: flex;
+  gap: 2px;
+  min-height: 30px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--bg-subtle);
+  padding: 2px;
+}
+
+.bt-sub-block {
+  position: relative;
+  min-width: 22px;
+  border: none;
+  border-radius: 4px;
+  color: #fffdf8;
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.bt-sub-block:hover {
+  filter: brightness(1.1);
+}
+
+.bt-sub-block.is-selected {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+  z-index: 2;
+}
+
+.bt-sub-block.is-current {
+  box-shadow: inset 0 0 0 2px #fffdf8;
+}
+
+.bt-sub-abbr {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.bt-event-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fffdf8;
+  box-shadow: 0 0 0 1px rgba(30, 27, 51, 0.55);
+}
+
+.bt-inspector {
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bt-inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+}
+
+.bt-inspector-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.bt-inspector-events {
+  font-size: 0.78rem;
+  color: var(--ink);
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.bt-add-event-form {
+  margin-top: 1.15rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--border);
+}
+
+.bt-form-grid {
+  display: grid;
+  grid-template-columns: 150px minmax(180px, 1.6fr) 130px 175px auto;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+/* Zoomed Current Mahadasha Timeline */
+.bt-zoom-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 1.25rem;
+}
+
+.bt-zoom-track {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  min-height: 56px;
+  background: var(--bg-subtle);
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.bt-zoom-seg {
+  border: none;
+  border-radius: 6px;
+  color: #fffdf8;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.08rem;
+  padding: 0.35rem 0.25rem;
+  min-width: 44px;
+  font-family: inherit;
+  transition: filter 0.12s ease, transform 0.1s ease;
+}
+
+.bt-zoom-seg:hover {
+  filter: brightness(1.09);
+}
+
+.bt-zoom-seg.is-selected {
+  outline: 2.5px solid var(--ink);
+  outline-offset: -1px;
+  z-index: 2;
+}
+
+.bt-zoom-seg.is-now {
+  box-shadow: inset 0 0 0 2px #fffdf8;
+}
+
+.bt-zoom-lord {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+}
+
+.bt-zoom-yrs {
+  font-size: 0.61rem;
+  opacity: 0.92;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+}
+
+.bt-today-pin {
+  position: absolute;
+  top: -19px;
+  bottom: -4px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.bt-today-tag {
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.1rem 0.36rem;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.bt-today-line {
+  flex: 1;
+  width: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px rgba(255, 253, 248, 0.85);
+}
+
+.bt-zoom-axis {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+
+/* Weekly 9-Planet × 7-Day Spectrum Matrix */
+.bt-matrix-table th,
+.bt-matrix-table td {
+  padding: 0.42rem 0.38rem;
+}
+
+.bt-th-date {
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  margin-top: 0.08rem;
+}
+
+.bt-today-col {
+  background: rgba(251, 240, 211, 0.48);
+}
+
+.matrix-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  padding: 0.28rem 0.34rem;
+  border-radius: 7px;
+  min-width: 68px;
+  cursor: default;
+}
+
+.matrix-cell-label {
+  font-size: 0.69rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.matrix-cell-score {
+  font-size: 0.65rem;
+  opacity: 0.85;
+}
+
+.cell-benefic {
+  background: var(--green-soft);
+  color: var(--green);
+  border: 1px solid #b8e1c8;
+}
+
+.cell-neutral {
+  background: var(--gold-soft);
+  color: var(--gold);
+  border: 1px solid #ebd599;
+}
+
+.cell-malefic {
+  background: var(--red-soft);
+  color: var(--red);
+  border: 1px solid #f0b8b3;
+}
+
 /* Responsive */
 @media (max-width: 1120px) {
+  .bt-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .guru-month-grid {
     grid-template-columns: 1fr;
   }
@@ -2721,8 +3159,14 @@ body {
   .dasha-tables-grid,
   .guru-windows-grid,
   .guru-domains-grid,
-  .navatara-grid {
+  .navatara-grid,
+  .bt-form-grid,
+  .bt-portfolio-stats {
     grid-template-columns: 1fr;
+  }
+  .bt-md-row {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
   }
   .guru-week-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

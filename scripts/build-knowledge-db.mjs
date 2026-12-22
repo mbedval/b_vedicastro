@@ -6,10 +6,13 @@ import { DatabaseSync } from 'node:sqlite';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(__dirname, '..');
 const seedPath = resolve(rootDir, 'data/doshas.seed.json');
+const refSeedPath = resolve(rootDir, 'data/reference_profiles.seed.json');
 const dbPath = resolve(rootDir, 'data/vedic_knowledge.db');
 const outJsonPath = resolve(rootDir, 'src/data/doshaKnowledge.generated.json');
+const outRefJsonPath = resolve(rootDir, 'src/data/referenceProfiles.generated.json');
 
 const seed = JSON.parse(readFileSync(seedPath, 'utf8'));
+const refSeed = JSON.parse(readFileSync(refSeedPath, 'utf8'));
 
 // Recreate DB cleanly on each build so it stays strictly deterministic
 mkdirSync(dirname(dbPath), { recursive: true });
@@ -86,6 +89,34 @@ db.exec(`
   CREATE INDEX idx_cancellations_dosha ON dosha_cancellations(dosha_id);
   CREATE INDEX idx_remedies_dosha ON dosha_remedies(dosha_id);
   CREATE INDEX idx_sources_dosha ON dosha_sources(dosha_id);
+
+  CREATE TABLE reference_profiles (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    sector TEXT NOT NULL,
+    role TEXT NOT NULL,
+    rodden_rating TEXT NOT NULL,
+    source_note TEXT NOT NULL,
+    date TEXT NOT NULL,
+    time TEXT NOT NULL,
+    place_label TEXT NOT NULL,
+    latitude REAL NOT NULL,
+    longitude REAL NOT NULL,
+    timezone TEXT NOT NULL,
+    summary_note TEXT NOT NULL
+  );
+
+  CREATE TABLE reference_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    profile_id TEXT NOT NULL REFERENCES reference_profiles(id) ON DELETE CASCADE,
+    event_date TEXT NOT NULL,
+    title TEXT NOT NULL,
+    category TEXT NOT NULL CHECK(category IN ('Career', 'Finance', 'Recognition', 'Setback', 'Health')),
+    actual_rating TEXT NOT NULL CHECK(actual_rating IN ('worst', 'bad', 'mixed', 'good', 'great')),
+    description TEXT NOT NULL
+  );
+
+  CREATE INDEX idx_ref_events_profile ON reference_events(profile_id);
 `);
 
 const insertMeta = db.prepare('INSERT INTO schema_meta (key, value) VALUES (?, ?)');
@@ -154,6 +185,30 @@ for (const d of seed.doshas) {
   d.sources.forEach((s) => insertSource.run(d.id, s.text_name, s.reference_note));
 }
 
+const insertRefProfile = db.prepare(`
+  INSERT INTO reference_profiles (
+    id, name, sector, role, rodden_rating, source_note, date, time,
+    place_label, latitude, longitude, timezone, summary_note
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+`);
+const insertRefEvent = db.prepare(`
+  INSERT INTO reference_events (
+    profile_id, event_date, title, category, actual_rating, description
+  ) VALUES (?, ?, ?, ?, ?, ?)
+`);
+
+for (const p of refSeed.profiles) {
+  insertRefProfile.run(
+    p.id, p.name, p.sector, p.role, p.rodden_rating, p.source_note,
+    p.date, p.time, p.place_label, p.latitude, p.longitude, p.timezone, p.summary_note
+  );
+}
+for (const e of refSeed.events) {
+  insertRefEvent.run(
+    e.profile_id, e.event_date, e.title, e.category, e.actual_rating, e.description
+  );
+}
+
 // Export back FROM SQLite so the web app consumes the exact DB state as single source of truth
 const kaalSarpVariants = db
   .prepare('SELECT rahu_house AS rahuHouse, ketu_house AS ketuHouse, name, focus FROM kaal_sarp_variants ORDER BY rahu_house')
@@ -192,6 +247,31 @@ const exported = {
 
 writeFileSync(outJsonPath, `${JSON.stringify(exported, null, 2)}\n`, 'utf8');
 
+const rawProfiles = db.prepare('SELECT * FROM reference_profiles ORDER BY rowid').all();
+const qRefEvents = db.prepare(
+  'SELECT id, event_date AS eventDate, title, category, actual_rating AS actualRating, description FROM reference_events WHERE profile_id = ? ORDER BY event_date'
+);
+const exportedRefs = {
+  version: refSeed.version,
+  profiles: rawProfiles.map((p) => ({
+    id: p.id,
+    name: p.name,
+    sector: p.sector,
+    role: p.role,
+    roddenRating: p.rodden_rating,
+    sourceNote: p.source_note,
+    date: p.date,
+    time: p.time,
+    placeLabel: p.place_label,
+    latitude: p.latitude,
+    longitude: p.longitude,
+    timezone: p.timezone,
+    summaryNote: p.summary_note,
+    events: qRefEvents.all(p.id),
+  })),
+};
+writeFileSync(outRefJsonPath, `${JSON.stringify(exportedRefs, null, 2)}\n`, 'utf8');
+
 const counts = {
   doshas: db.prepare('SELECT COUNT(*) AS c FROM doshas').get().c,
   kaal_sarp_variants: db.prepare('SELECT COUNT(*) AS c FROM kaal_sarp_variants').get().c,
@@ -199,6 +279,8 @@ const counts = {
   dosha_cancellations: db.prepare('SELECT COUNT(*) AS c FROM dosha_cancellations').get().c,
   dosha_remedies: db.prepare('SELECT COUNT(*) AS c FROM dosha_remedies').get().c,
   dosha_sources: db.prepare('SELECT COUNT(*) AS c FROM dosha_sources').get().c,
+  reference_profiles: db.prepare('SELECT COUNT(*) AS c FROM reference_profiles').get().c,
+  reference_events: db.prepare('SELECT COUNT(*) AS c FROM reference_events').get().c,
 };
 
 db.close();
