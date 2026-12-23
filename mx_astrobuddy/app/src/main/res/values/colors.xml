@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="parchment_bg">#F6F0E4</color>
+    <color name="surface_cream">#FFFDF8</color>
+    <color name="vermilion">#9A3412</color>
+    <color name="indigo_ink">#1E1B33</color>
+    <color name="antique_gold">#A16207</color>
+    <color name="ic_launcher_background">#FFFDF8</color>
+</resources>

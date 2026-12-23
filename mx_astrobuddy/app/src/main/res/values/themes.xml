@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Works cleanly on Android 9 (API 28) through latest Android (API 37+) -->
+    <style name="Theme.MxAstroBuddy" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/parchment_bg</item>
+        <item name="android:colorPrimary">@color/vermilion</item>
+        <item name="android:colorAccent">@color/vermilion</item>
+        <item name="android:statusBarColor">@color/parchment_bg</item>
+        <item name="android:navigationBarColor">@color/surface_cream</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

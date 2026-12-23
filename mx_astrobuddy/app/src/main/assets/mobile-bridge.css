@@ -1,0 +1,187 @@
+/*
+ * mx_astrobuddy Mobile Bridge Stylesheet
+ * Applied exclusively inside the Android app WebView.
+ *
+ * CRITICAL SCROLL FIX:
+ * - Do NOT set overflow-x: hidden or overscroll-behavior-y: contain on html/body;
+ *   that stalls vertical scrolling in Android WebView (especially after dropdown/select
+ *   interactions and keyboard resize).
+ * - Disable background-attachment: fixed (known Android Chromium scroll-freeze trigger).
+ */
+
+html {
+  height: auto !important;
+  overflow-y: auto !important;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-y: visible !important;
+  overflow-x: visible !important;
+  background-attachment: scroll !important;
+  -webkit-overflow-scrolling: touch;
+  -webkit-tap-highlight-color: rgba(154, 52, 18, 0.14);
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Native Material 3 TopAppBar + Drawer handle navigation */
+body.mx-native-shell .app-header {
+  display: none !important;
+}
+
+/* Single-user mode: birth details are captured once on the native Onboarding screen.
+   Hide the redundant sidebar birth form inside the Kundali view so charts appear immediately
+   at the top with zero scrolling stall. */
+body.mx-single-user .app-main > aside.sidebar {
+  display: none !important;
+}
+
+body.mx-single-user .app-main {
+  display: block !important;
+}
+
+.app-shell {
+  max-width: 100% !important;
+  min-height: auto !important;
+  padding: 0.75rem 0.75rem 3.5rem !important;
+  overflow-x: clip;
+}
+
+.results-pane {
+  gap: 0.9rem !important;
+}
+
+/* Never lock sticky elements over mobile scroll containers */
+.sidebar {
+  position: static !important;
+}
+
+@media (max-width: 600px) {
+  .birth-form-card {
+    padding: 1rem !important;
+    gap: 0.8rem !important;
+  }
+
+  .chart-card {
+    padding: 0.9rem !important;
+  }
+
+  .chart-card-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.65rem !important;
+  }
+
+  .chart-toggles {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 0.45rem !important;
+  }
+
+  .chart-toggles .segmented {
+    flex: 1 1 auto;
+    display: flex;
+  }
+
+  .chart-toggles .seg-btn {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 38px;
+    font-size: 0.78rem;
+  }
+
+  .chart-footnote {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.25rem !important;
+    font-size: 0.74rem !important;
+  }
+
+  .segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .seg-btn {
+    min-height: 36px;
+    white-space: nowrap;
+  }
+
+  .submit-btn {
+    min-height: 46px !important;
+    font-size: 0.94rem !important;
+  }
+
+  .secondary-btn,
+  .link-button {
+    min-height: 36px;
+  }
+
+  /* Prevent SVG charts from overflowing narrow viewports */
+  .chart-card svg,
+  .couple-charts-grid svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Smooth horizontal scrolling for wide data tables without blocking vertical page scroll */
+  .table-scroll {
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+    touch-action: pan-x pan-y;
+  }
+
+  .summary-stats {
+    gap: 0.55rem !important;
+  }
+
+  .summary-stat {
+    padding: 0.65rem 0.7rem !important;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="time"],
+  input[type="number"],
+  input[type="search"],
+  select,
+  textarea {
+    font-size: 16px;
+    min-height: 42px;
+  }
+
+  .guru-header,
+  .match-header,
+  .bt-header,
+  .library-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .partner-chip-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Clean Android PrintManager PDF output */
+@media print {
+  body.mx-native-shell .app-header {
+    display: flex !important;
+    border-bottom: 1px solid #dfd1b8 !important;
+    margin-bottom: 1rem !important;
+    padding-bottom: 0.6rem !important;
+  }
+
+  body.mx-native-shell .header-actions {
+    display: none !important;
+  }
+
+  .app-shell {
+    padding: 0 !important;
+  }
+}
