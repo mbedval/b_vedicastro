@@ -13,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AYANAMSHA_OPTIONS } from '../astro/constants';
+import { computeCoupleDynamics } from '../astro/coupleDynamics';
 import { enrichMatchDoshas } from '../astro/doshas';
 import { calculateKundali } from '../astro/kundali';
 import { calculateMatchFromInputs } from '../astro/matchmaking';
@@ -28,6 +29,7 @@ import { profileToBirthInput } from '../data/savedProfiles';
 import type { SavedProfile } from '../data/savedProfiles';
 import { useDisplayLang } from '../context/DisplayLangContext';
 import { BirthForm } from './BirthForm';
+import { CoupleDynamicsPanel } from './CoupleDynamicsPanel';
 import { DoshaReportPanel } from './DoshaReportPanel';
 import { NorthIndianChart } from './NorthIndianChart';
 import { SouthIndianChart } from './SouthIndianChart';
@@ -363,6 +365,10 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
   const report = computed.report;
   const enrichedDoshas = useMemo(
     () => (report ? enrichMatchDoshas(report) : []),
+    [report]
+  );
+  const coupleDynamics = useMemo(
+    () => (report ? computeCoupleDynamics(report) : null),
     [report]
   );
   const activeError = formError ?? computed.error;
@@ -719,6 +725,15 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
                 </div>
             ))}
           </div>
+
+          {/* Couple Romance, Finance, Health, Agreement/Disagreement & Cross-Partner Dosha Symptoms */}
+          {coupleDynamics && (
+            <CoupleDynamicsPanel
+              dynamics={coupleDynamics}
+              purushLabel={purushDisplay}
+              prakritiLabel={prakritiDisplay}
+            />
+          )}
 
           {/* Detailed Dosha Impacts, Cancellations & Remedies (SQLite Knowledge Base) */}
           <DoshaReportPanel

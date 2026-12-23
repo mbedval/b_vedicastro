@@ -1,5 +1,16 @@
 import { useMemo, useState } from 'react';
-import { BookmarkCheck, Languages, Printer, Trash2, Users } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookmarkCheck,
+  Clock3,
+  FlaskConical,
+  Languages,
+  Orbit,
+  Printer,
+  Trash2,
+  UserCheck,
+  Users,
+} from 'lucide-react';
 import { computeVimshottariDasha } from './astro/dasha';
 import type { DashaYearBasis } from './astro/dasha';
 import { analyzeNatalDoshas } from './astro/doshas';
@@ -10,6 +21,8 @@ import { useDisplayLang } from './context/DisplayLangContext';
 import { BacktestLabView } from './components/BacktestLabView';
 import { BirthForm } from './components/BirthForm';
 import { ChartSummary } from './components/ChartSummary';
+import { DashboardView } from './components/DashboardView';
+import type { KundaliSubTab, WorkspaceApp } from './components/DashboardView';
 import { DoshaLibraryView } from './components/DoshaLibraryView';
 import { DoshaReportPanel } from './components/DoshaReportPanel';
 import { MatchMakingView } from './components/MatchMakingView';
@@ -19,6 +32,7 @@ import { SouthIndianChart } from './components/SouthIndianChart';
 import { VedicGuruView } from './components/VedicGuruView';
 import { VimshottariDashaCard } from './components/VimshottariDashaCard';
 import {
+  buildProfileSignature,
   deleteSavedProfile,
   loadSavedProfiles,
   profileToBirthInput,
@@ -26,7 +40,7 @@ import {
 } from './data/savedProfiles';
 import type { SavedProfile } from './data/savedProfiles';
 
-type AppTab = 'kundali' | 'guru' | 'match' | 'backtest' | 'library';
+const ACTIVE_PROFILE_STORAGE_KEY = 'vedicastro.activeProfileId.v1';
 
 const INITIAL_INPUT: BirthInput = {
   name: '',
@@ -52,6 +66,34 @@ const SAMPLE_INPUT: BirthInput = {
   nodeType: 'mean',
 };
 
+function loadInitialActiveId(): string {
+  try {
+    return typeof window !== 'undefined'
+      ? window.localStorage.getItem(ACTIVE_PROFILE_STORAGE_KEY) ?? ''
+      : '';
+  } catch {
+    return '';
+  }
+}
+
+function persistActiveId(id: string): void {
+  try {
+    if (typeof window === 'undefined') return;
+    if (id) window.localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, id);
+    else window.localStorage.removeItem(ACTIVE_PROFILE_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors gracefully
+  }
+}
+
+function resolveInitialInput(profiles: SavedProfile[], activeId: string): BirthInput {
+  if (activeId) {
+    const match = profiles.find((p) => p.id === activeId);
+    if (match) return profileToBirthInput(match);
+  }
+  return INITIAL_INPUT;
+}
+
 function computeSafe(input: BirthInput): { chart: KundaliChart | null; error: string | null } {
   try {
     return { chart: calculateKundali(input), error: null };
@@ -65,15 +107,25 @@ function computeSafe(input: BirthInput): { chart: KundaliChart | null; error: st
 
 export function App() {
   const { lang, setLang, sign } = useDisplayLang();
-  const [activeTab, setActiveTab] = useState<AppTab>('kundali');
-  const [formInput, setFormInput] = useState<BirthInput>(INITIAL_INPUT);
-  const [submittedInput, setSubmittedInput] = useState<BirthInput>(INITIAL_INPUT);
+  const [activeApp, setActiveApp] = useState<WorkspaceApp>('dashboard');
+  const [kundaliSubTab, setKundaliSubTab] = useState<KundaliSubTab>('chart');
+  const [savedProfiles, setSavedProfiles] = useState<SavedProfile[]>(() => loadSavedProfiles());
+  const [activeProfileId, setActiveProfileId] = useState<string>(() => {
+    const initialProfiles = loadSavedProfiles();
+    const storedId = loadInitialActiveId();
+    return initialProfiles.some((p) => p.id === storedId) ? storedId : '';
+  });
+  const [formInput, setFormInput] = useState<BirthInput>(() =>
+    resolveInitialInput(loadSavedProfiles(), loadInitialActiveId())
+  );
+  const [submittedInput, setSubmittedInput] = useState<BirthInput>(() =>
+    resolveInitialInput(loadSavedProfiles(), loadInitialActiveId())
+  );
   const [chartStyle, setChartStyle] = useState<ChartStyle>('north');
   const [division, setDivision] = useState<'D1' | 'D9'>('D1');
   const [dashaYearBasis, setDashaYearBasis] = useState<DashaYearBasis>('gregorian');
   const [highlightedGraha, setHighlightedGraha] = useState<GrahaId | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
-  const [savedProfiles, setSavedProfiles] = useState<SavedProfile[]>(() => loadSavedProfiles());
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
   const computed = useMemo(() => computeSafe(submittedInput), [submittedInput]);
@@ -99,12 +151,20 @@ export function App() {
   const activeError = formError ?? computed.error;
   const displayedChart = division === 'D9' && navamsa ? navamsa.chart : chart;
 
+  // Keep matched saved profile ID derived if user enters identical details directly
+  const resolvedActiveProfileId = useMemo(() => {
+    if (activeProfileId && savedProfiles.some((p) => p.id === activeProfileId)) {
+      return activeProfileId;
+    }
+    const sig = buildProfileSignature(submittedInput);
+    return savedProfiles.find((p) => buildProfileSignature(p) === sig)?.id ?? '';
+  }, [activeProfileId, savedProfiles, submittedInput]);
+
   function handleFormChange(next: BirthInput) {
     const settingsChanged =
       next.ayanamsha !== formInput.ayanamsha || next.nodeType !== formInput.nodeType;
     setFormInput(next);
     setFormError(null);
-    // Instantly recalculate when toggling Ayanamsha or Node convention
     if (settingsChanged) {
       setSubmittedInput((prev) => ({
         ...prev,
@@ -125,6 +185,8 @@ export function App() {
     setSubmittedInput(input);
     const { profiles, saved, updated } = saveProfileFromChart(result.chart);
     setSavedProfiles(profiles);
+    setActiveProfileId(saved.id);
+    persistActiveId(saved.id);
     setSaveNotice(
       updated
         ? `Updated "${saved.displayName}" in saved list`
@@ -139,12 +201,25 @@ export function App() {
     });
     setFormInput(next);
     setSubmittedInput(next);
+    setActiveProfileId(profile.id);
+    persistActiveId(profile.id);
     setFormError(null);
     setSaveNotice(null);
   }
 
+  function handleSelectProfileById(profileId: string) {
+    if (!profileId) return;
+    const match = savedProfiles.find((p) => p.id === profileId);
+    if (match) handleSelectSaved(match);
+  }
+
   function handleDeleteSaved(id: string) {
-    setSavedProfiles(deleteSavedProfile(id));
+    const next = deleteSavedProfile(id);
+    setSavedProfiles(next);
+    if (activeProfileId === id) {
+      setActiveProfileId('');
+      persistActiveId('');
+    }
   }
 
   function handleSaveChartDirect(chartToSave: KundaliChart) {
@@ -156,14 +231,29 @@ export function App() {
   function handleLoadSample() {
     setFormInput(SAMPLE_INPUT);
     setSubmittedInput(SAMPLE_INPUT);
+    setActiveProfileId('');
+    persistActiveId('');
     setFormError(null);
     setSaveNotice(null);
   }
 
+  function openKundaliSuite(subTab: KundaliSubTab = 'chart') {
+    setActiveApp('kundali');
+    setKundaliSubTab(subTab);
+  }
+
+  const activeName = chart?.input.name.trim() || 'Current Chart';
+  const activeMoon = chart?.planets.find((p) => p.id === 'Moon');
+
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="brand-group">
+        <button
+          type="button"
+          className="brand-group brand-home-btn"
+          onClick={() => setActiveApp('dashboard')}
+          title="Return to VedicAstro Dashboard"
+        >
           <div className="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 36 36" width="32" height="32">
               <rect x="4" y="4" width="28" height="28" rx="3" fill="#fffdf7" stroke="#9a3412" strokeWidth="1.8" />
@@ -171,60 +261,33 @@ export function App() {
               <circle cx="18" cy="18" r="3.2" fill="#9a3412" />
             </svg>
           </div>
-          <div>
+          <div className="brand-copy">
             <h1 className="brand-title">VedicAstro</h1>
-            <p className="brand-tagline">High-precision sidereal Kundali &amp; planetary engine</p>
+            <p className="brand-tagline">3-Module Sidereal Jyotish Workspace</p>
           </div>
-        </div>
+        </button>
 
         <div className="header-actions no-print">
-          <div className="segmented" role="tablist" aria-label="App modules">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'kundali'}
-              className={`seg-btn${activeTab === 'kundali' ? ' is-active' : ''}`}
-              onClick={() => setActiveTab('kundali')}
-            >
-              Kundali
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'guru'}
-              className={`seg-btn${activeTab === 'guru' ? ' is-active' : ''}`}
-              onClick={() => setActiveTab('guru')}
-            >
-              Vedic Guru
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'match'}
-              className={`seg-btn${activeTab === 'match' ? ' is-active' : ''}`}
-              onClick={() => setActiveTab('match')}
-            >
-              Match Making
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'backtest'}
-              className={`seg-btn${activeTab === 'backtest' ? ' is-active' : ''}`}
-              onClick={() => setActiveTab('backtest')}
-            >
-              Backtest Lab
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'library'}
-              className={`seg-btn${activeTab === 'library' ? ' is-active' : ''}`}
-              onClick={() => setActiveTab('library')}
-            >
-              Dosha Library
-            </button>
-          </div>
+          {activeApp !== 'dashboard' && (
+            <div className="app-return-bar">
+              <button
+                type="button"
+                className="secondary-btn back-dashboard-btn"
+                onClick={() => setActiveApp('dashboard')}
+              >
+                <ArrowLeft size={14} />
+                Dashboard
+              </button>
+              <span className="current-app-chip">
+                {activeApp === 'kundali'
+                  ? 'Kundali Suite'
+                  : activeApp === 'match'
+                  ? 'Match Making'
+                  : 'Dosha Library'}
+              </span>
+            </div>
+          )}
+
           <div
             className="segmented lang-segmented"
             role="radiogroup"
@@ -251,7 +314,8 @@ export function App() {
               Hindi
             </button>
           </div>
-          {(activeTab !== 'kundali' || chart) && (
+
+          {activeApp !== 'dashboard' && (
             <button
               type="button"
               className="secondary-btn"
@@ -264,234 +328,322 @@ export function App() {
         </div>
       </header>
 
-      {activeTab === 'guru' ? (
+      {/* DASHBOARD (Home Hub) */}
+      {activeApp === 'dashboard' ? (
         <main>
-          <VedicGuruView activeChart={chart} savedProfiles={savedProfiles} />
+          <DashboardView
+            activeChart={chart}
+            savedProfiles={savedProfiles}
+            onOpenKundaliSuite={openKundaliSuite}
+            onOpenMatchMaking={() => setActiveApp('match')}
+            onOpenDoshaLibrary={() => setActiveApp('library')}
+            onSelectProfile={handleSelectProfileById}
+          />
         </main>
-      ) : activeTab === 'match' ? (
+      ) : activeApp === 'match' ? (
+        /* APP 2: MATCH MAKING */
         <main>
           <MatchMakingView
             savedProfiles={savedProfiles}
             onSaveChart={handleSaveChartDirect}
           />
         </main>
-      ) : activeTab === 'backtest' ? (
-        <main>
-          <BacktestLabView
-            savedProfiles={savedProfiles}
-            onSaveChart={handleSaveChartDirect}
-          />
-        </main>
-      ) : activeTab === 'library' ? (
+      ) : activeApp === 'library' ? (
+        /* APP 3: DOSHA LIBRARY */
         <main>
           <DoshaLibraryView />
         </main>
       ) : (
-        <main className="app-main">
-        <aside className="sidebar no-print">
-          <BirthForm
-            value={formInput}
-            onChange={handleFormChange}
-            onSubmit={handleSubmit}
-            onLoadSample={handleLoadSample}
-            error={activeError}
-          />
-
-          {saveNotice && (
-            <div className="save-notice" role="status">
-              <BookmarkCheck size={14} />
-              <span>{saveNotice}</span>
+        /* APP 1: KUNDALI SUITE (Kundali | Time Analysis | Backtest Lab with shared active selection) */
+        <div className="suite-shell">
+          <div className="suite-subnav no-print">
+            <div className="segmented" role="tablist" aria-label="Kundali Suite views">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={kundaliSubTab === 'chart'}
+                className={`seg-btn app-nav-btn${kundaliSubTab === 'chart' ? ' is-active' : ''}`}
+                onClick={() => setKundaliSubTab('chart')}
+              >
+                <Orbit size={13} />
+                Kundali
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={kundaliSubTab === 'time'}
+                className={`seg-btn app-nav-btn${kundaliSubTab === 'time' ? ' is-active' : ''}`}
+                onClick={() => setKundaliSubTab('time')}
+              >
+                <Clock3 size={13} />
+                Time Analysis
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={kundaliSubTab === 'backtest'}
+                className={`seg-btn app-nav-btn${kundaliSubTab === 'backtest' ? ' is-active' : ''}`}
+                onClick={() => setKundaliSubTab('backtest')}
+              >
+                <FlaskConical size={13} />
+                Backtest Lab
+              </button>
             </div>
-          )}
 
-          {/* Saved Kundalis User List */}
-          <div className="saved-list-card">
-            <div className="saved-list-head">
-              <div className="saved-list-title">
-                <Users size={14} />
-                <span>Saved Kundalis</span>
-              </div>
-              <span className="pada-chip">{savedProfiles.length}</span>
+            <div className="suite-active-bar">
+              <span className="suite-active-pill" title="Same profile stays active across Kundali, Time Analysis & Backtest Lab">
+                <UserCheck size={13} />
+                <strong>{activeName}</strong>
+                {chart && (
+                  <span className="mono suite-active-meta">
+                    {sign(chart.lagna.signIndex)}
+                    {activeMoon ? ` / ${sign(activeMoon.signIndex)}` : ''}
+                  </span>
+                )}
+              </span>
+
+              {savedProfiles.length > 0 && (
+                <select
+                  aria-label="Active profile across Kundali, Time Analysis & Backtest Lab"
+                  className="input input-sm suite-profile-select"
+                  value={resolvedActiveProfileId}
+                  onChange={(e) => handleSelectProfileById(e.target.value)}
+                >
+                  <option value="">Switch saved profile…</option>
+                  {savedProfiles.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.displayName} — {sign(p.lagnaSign)} / {sign(p.moonSign)}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
-
-            {savedProfiles.length === 0 ? (
-              <p className="saved-list-empty">
-                Click <strong>Generate Kundali</strong> to save charts here for quick reload and
-                <strong> Match Making</strong> selection.
-              </p>
-            ) : (
-              <div className="saved-list-items">
-                {savedProfiles.map((profile) => {
-                  const isActive =
-                    submittedInput.date === profile.date &&
-                    submittedInput.time.slice(0, 5) === profile.time.slice(0, 5) &&
-                    submittedInput.placeLabel === profile.placeLabel;
-                  return (
-                    <div
-                      key={profile.id}
-                      className={`saved-item${isActive ? ' is-active' : ''}`}
-                    >
-                      <button
-                        type="button"
-                        className="saved-item-main"
-                        onClick={() => handleSelectSaved(profile)}
-                      >
-                        <div className="saved-item-name">{profile.displayName}</div>
-                        <div className="saved-item-meta mono">
-                          {sign(profile.lagnaSign)} · {sign(profile.moonSign)} ({profile.date})
-                        </div>
-                      </button>
-                      <button
-                        type="button"
-                        className="saved-item-del"
-                        aria-label={`Remove ${profile.displayName}`}
-                        title="Remove from saved list"
-                        onClick={() => handleDeleteSaved(profile.id)}
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
           </div>
 
-          <p className="engine-note">
-            Calculations run locally in your browser using VSOP87/ELP2000 ephemeris
-            (<code>astronomy-engine</code>) with IAU precession, nutation in longitude,
-            and true obliquity of date.
-          </p>
-        </aside>
-
-        <section className="results-pane">
-          {chart ? (
-            <>
-              <ChartSummary chart={chart} />
-
-              <div className="chart-and-info">
-                <div className="chart-card">
-                  <div className="chart-card-header">
-                    <div>
-                      <h3 className="section-title">
-                        {division === 'D9' ? 'Navamsa Chart (D9)' : 'Lagna Chart (D1 Rashi)'}
-                      </h3>
-                      <p className="section-subtitle">
-                        {division === 'D9'
-                          ? `${navamsa ? sign(navamsa.chart.lagna.signIndex) : ''} Navamsa Lagna · Marriage, dharma & planetary strength`
-                          : chartStyle === 'north'
-                          ? 'North Indian diamond · Houses fixed counter-clockwise'
-                          : 'South Indian square · Signs fixed clockwise'}
-                      </p>
-                    </div>
-
-                    <div className="chart-toggles no-print">
-                      <div className="segmented" role="radiogroup" aria-label="Chart division">
-                        <button
-                          type="button"
-                          role="radio"
-                          aria-checked={division === 'D1'}
-                          className={`seg-btn${division === 'D1' ? ' is-active' : ''}`}
-                          onClick={() => setDivision('D1')}
-                        >
-                          D1 Rashi
-                        </button>
-                        <button
-                          type="button"
-                          role="radio"
-                          aria-checked={division === 'D9'}
-                          className={`seg-btn${division === 'D9' ? ' is-active' : ''}`}
-                          onClick={() => setDivision('D9')}
-                        >
-                          D9 Navamsa
-                        </button>
-                      </div>
-
-                      <div
-                        className="segmented"
-                        role="radiogroup"
-                        aria-label="Chart layout style"
-                      >
-                        <button
-                          type="button"
-                          role="radio"
-                          aria-checked={chartStyle === 'north'}
-                          className={`seg-btn${chartStyle === 'north' ? ' is-active' : ''}`}
-                          onClick={() => setChartStyle('north')}
-                        >
-                          North Indian
-                        </button>
-                        <button
-                          type="button"
-                          role="radio"
-                          aria-checked={chartStyle === 'south'}
-                          className={`seg-btn${chartStyle === 'south' ? ' is-active' : ''}`}
-                          onClick={() => setChartStyle('south')}
-                        >
-                          South Indian
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {displayedChart && chartStyle === 'north' ? (
-                    <NorthIndianChart
-                      chart={displayedChart}
-                      highlightedGraha={highlightedGraha}
-                      onHighlightGraha={setHighlightedGraha}
-                    />
-                  ) : displayedChart ? (
-                    <SouthIndianChart
-                      chart={displayedChart}
-                      highlightedGraha={highlightedGraha}
-                      onHighlightGraha={setHighlightedGraha}
-                    />
-                  ) : null}
-
-                  <div className="chart-footnote">
-                    <span>Hover any planet in the chart or table to highlight it.</span>
-                    <span className="mono">
-                      LST {chart.localSiderealTimeDeg.toFixed(2)}° · ε {chart.obliquityDeg.toFixed(4)}°
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <PlanetTable
-                chart={chart}
-                navamsa={navamsa ?? undefined}
-                highlightedGraha={highlightedGraha}
-                onHighlightGraha={setHighlightedGraha}
+          {kundaliSubTab === 'time' ? (
+            <main>
+              <VedicGuruView
+                activeChart={chart}
+                savedProfiles={savedProfiles}
+                selectedProfileId={resolvedActiveProfileId}
+                onSelectProfile={handleSelectProfileById}
               />
-
-              {dasha && (
-                <VimshottariDashaCard
-                  timeline={dasha}
-                  yearBasis={dashaYearBasis}
-                  onChangeYearBasis={setDashaYearBasis}
-                />
-              )}
-
-              {natalDoshas && (
-                <DoshaReportPanel
-                  title="Dosha Analysis & Remedies"
-                  subtitle="15 classical checks · D-9 Navamsa protection, Vimshottari timing, Bhanga cancellations & remedies"
-                  items={natalDoshas.all}
-                  context="natal"
-                  d9ProtectedCount={natalDoshas.d9ProtectedCount}
-                  combustPlanets={natalDoshas.combustPlanets}
-                  defaultExpandActive
-                  showClearGrid
-                />
-              )}
-            </>
+            </main>
+          ) : kundaliSubTab === 'backtest' ? (
+            <main>
+              <BacktestLabView
+                activeChart={chart}
+                activeProfileId={resolvedActiveProfileId}
+                savedProfiles={savedProfiles}
+                onSelectProfile={handleSelectProfileById}
+                onSaveChart={handleSaveChartDirect}
+              />
+            </main>
           ) : (
-            <div className="empty-state">
-              <p>Enter your birth details and click <strong>Generate Kundali</strong>.</p>
-            </div>
+            <main className="app-main">
+              <aside className="sidebar no-print">
+                <BirthForm
+                  value={formInput}
+                  onChange={handleFormChange}
+                  onSubmit={handleSubmit}
+                  onLoadSample={handleLoadSample}
+                  error={activeError}
+                />
+
+                {saveNotice && (
+                  <div className="save-notice" role="status">
+                    <BookmarkCheck size={14} />
+                    <span>{saveNotice}</span>
+                  </div>
+                )}
+
+                {/* Saved Kundalis User List */}
+                <div className="saved-list-card">
+                  <div className="saved-list-head">
+                    <div className="saved-list-title">
+                      <Users size={14} />
+                      <span>Saved Kundalis</span>
+                    </div>
+                    <span className="pada-chip">{savedProfiles.length}</span>
+                  </div>
+
+                  {savedProfiles.length === 0 ? (
+                    <p className="saved-list-empty">
+                      Click <strong>Generate Kundali</strong> to save charts here for quick reload across{' '}
+                      <strong>Time Analysis</strong>, <strong>Backtest Lab</strong> &amp; <strong>Match Making</strong>.
+                    </p>
+                  ) : (
+                    <div className="saved-list-items">
+                      {savedProfiles.map((profile) => {
+                        const isActive = profile.id === resolvedActiveProfileId;
+                        return (
+                          <div
+                            key={profile.id}
+                            className={`saved-item${isActive ? ' is-active' : ''}`}
+                          >
+                            <button
+                              type="button"
+                              className="saved-item-main"
+                              onClick={() => handleSelectSaved(profile)}
+                            >
+                              <div className="saved-item-name">{profile.displayName}</div>
+                              <div className="saved-item-meta mono">
+                                {sign(profile.lagnaSign)} · {sign(profile.moonSign)} ({profile.date})
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              className="saved-item-del"
+                              aria-label={`Remove ${profile.displayName}`}
+                              title="Remove from saved list"
+                              onClick={() => handleDeleteSaved(profile.id)}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <p className="engine-note">
+                  Calculations run locally in your browser using VSOP87/ELP2000 ephemeris
+                  (<code>astronomy-engine</code>) with IAU precession, nutation in longitude,
+                  and true obliquity of date.
+                </p>
+              </aside>
+
+              <section className="results-pane">
+                {chart ? (
+                  <>
+                    <ChartSummary chart={chart} />
+
+                    <div className="chart-and-info">
+                      <div className="chart-card">
+                        <div className="chart-card-header">
+                          <div>
+                            <h3 className="section-title">
+                              {division === 'D9' ? 'Navamsa Chart (D9)' : 'Lagna Chart (D1 Rashi)'}
+                            </h3>
+                            <p className="section-subtitle">
+                              {division === 'D9'
+                                ? `${navamsa ? sign(navamsa.chart.lagna.signIndex) : ''} Navamsa Lagna · Marriage, dharma & planetary strength`
+                                : chartStyle === 'north'
+                                ? 'North Indian diamond · Houses fixed counter-clockwise'
+                                : 'South Indian square · Signs fixed clockwise'}
+                            </p>
+                          </div>
+
+                          <div className="chart-toggles no-print">
+                            <div className="segmented" role="radiogroup" aria-label="Chart division">
+                              <button
+                                type="button"
+                                role="radio"
+                                aria-checked={division === 'D1'}
+                                className={`seg-btn${division === 'D1' ? ' is-active' : ''}`}
+                                onClick={() => setDivision('D1')}
+                              >
+                                D1 Rashi
+                              </button>
+                              <button
+                                type="button"
+                                role="radio"
+                                aria-checked={division === 'D9'}
+                                className={`seg-btn${division === 'D9' ? ' is-active' : ''}`}
+                                onClick={() => setDivision('D9')}
+                              >
+                                D9 Navamsa
+                              </button>
+                            </div>
+
+                            <div
+                              className="segmented"
+                              role="radiogroup"
+                              aria-label="Chart layout style"
+                            >
+                              <button
+                                type="button"
+                                role="radio"
+                                aria-checked={chartStyle === 'north'}
+                                className={`seg-btn${chartStyle === 'north' ? ' is-active' : ''}`}
+                                onClick={() => setChartStyle('north')}
+                              >
+                                North Indian
+                              </button>
+                              <button
+                                type="button"
+                                role="radio"
+                                aria-checked={chartStyle === 'south'}
+                                className={`seg-btn${chartStyle === 'south' ? ' is-active' : ''}`}
+                                onClick={() => setChartStyle('south')}
+                              >
+                                South Indian
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        {displayedChart && chartStyle === 'north' ? (
+                          <NorthIndianChart
+                            chart={displayedChart}
+                            highlightedGraha={highlightedGraha}
+                            onHighlightGraha={setHighlightedGraha}
+                          />
+                        ) : displayedChart ? (
+                          <SouthIndianChart
+                            chart={displayedChart}
+                            highlightedGraha={highlightedGraha}
+                            onHighlightGraha={setHighlightedGraha}
+                          />
+                        ) : null}
+
+                        <div className="chart-footnote">
+                          <span>Hover any planet in the chart or table to highlight it.</span>
+                          <span className="mono">
+                            LST {chart.localSiderealTimeDeg.toFixed(2)}° · ε {chart.obliquityDeg.toFixed(4)}°
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <PlanetTable
+                      chart={chart}
+                      navamsa={navamsa ?? undefined}
+                      highlightedGraha={highlightedGraha}
+                      onHighlightGraha={setHighlightedGraha}
+                    />
+
+                    {dasha && (
+                      <VimshottariDashaCard
+                        timeline={dasha}
+                        yearBasis={dashaYearBasis}
+                        onChangeYearBasis={setDashaYearBasis}
+                      />
+                    )}
+
+                    {natalDoshas && (
+                      <DoshaReportPanel
+                        title="Dosha Analysis & Remedies"
+                        subtitle="15 classical checks · D-9 Navamsa protection, Vimshottari timing, Bhanga cancellations & remedies"
+                        items={natalDoshas.all}
+                        context="natal"
+                        d9ProtectedCount={natalDoshas.d9ProtectedCount}
+                        combustPlanets={natalDoshas.combustPlanets}
+                        defaultExpandActive
+                        showClearGrid
+                      />
+                    )}
+                  </>
+                ) : (
+                  <div className="empty-state">
+                    <p>Enter your birth details and click <strong>Generate Kundali</strong>.</p>
+                  </div>
+                )}
+              </section>
+            </main>
           )}
-        </section>
-      </main>
+        </div>
       )}
     </div>
   );

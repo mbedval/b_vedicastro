@@ -73,12 +73,15 @@ export function YantraHeatMap({
       ? Math.round(days.reduce((sum, d) => sum + d.scores[focus], 0) / days.length)
       : 0;
 
-  // Ring radii (outer -> inner)
+  // Ring radii (outer -> inner): Selected Focus + all 6 life domains
   const rings: { domain: FocusDomain; label: string; rIn: number; rOut: number }[] = [
-    { domain: focus, label: 'Selected Focus', rIn: 146, rOut: 174 },
-    { domain: 'financial', label: 'Financial', rIn: 121, rOut: 143 },
-    { domain: 'professional', label: 'Professional', rIn: 96, rOut: 118 },
-    { domain: 'health', label: 'Health', rIn: 72, rOut: 93 },
+    { domain: focus, label: 'Selected Focus', rIn: 155, rOut: 175 },
+    { domain: 'financial', label: 'Financial', rIn: 140, rOut: 152 },
+    { domain: 'professional', label: 'Career', rIn: 126, rOut: 138 },
+    { domain: 'health', label: 'Health', rIn: 112, rOut: 124 },
+    { domain: 'luck', label: 'Luck', rIn: 98, rOut: 110 },
+    { domain: 'romance', label: 'Romance & Marriage', rIn: 84, rOut: 96 },
+    { domain: 'spirituality', label: 'Spirituality', rIn: 70, rOut: 82 },
   ];
 
   const firstShuklaIdx =
@@ -105,11 +108,11 @@ export function YantraHeatMap({
         <circle cx={cx} cy={cy} r="198" fill="#fbf5e9" stroke="#b5925d" strokeWidth="1.2" />
 
         {/* Subtle geometric Yantra lotus octagon inside core */}
-        <circle cx={cx} cy={cy} r="69" fill="url(#yantraCore)" stroke="#9c7344" strokeWidth="1.2" />
+        <circle cx={cx} cy={cy} r="66" fill="url(#yantraCore)" stroke="#9c7344" strokeWidth="1.2" />
         <polygon
           points={Array.from({ length: 8 }, (_, i) => {
             const a = (i * Math.PI) / 4 - Math.PI / 2;
-            return `${(cx + 62 * Math.cos(a)).toFixed(1)},${(cy + 62 * Math.sin(a)).toFixed(1)}`;
+            return `${(cx + 59 * Math.cos(a)).toFixed(1)},${(cy + 59 * Math.sin(a)).toFixed(1)}`;
           }).join(' ')}
           fill="none"
           stroke="#d5be96"
@@ -172,7 +175,7 @@ export function YantraHeatMap({
                     strokeWidth={isSelected ? 1.5 : 0.55}
                   >
                     <title>
-                      {`${day.dateStr} (${day.weekdayName.slice(0, 3)}) · ${day.paksha} ${day.tithiName} · ${day.tara.name} Tara\n${ring.label}: ${score}/100 (${day.zoneLabel})\nFin ${day.scores.financial} · Prof ${day.scores.professional} · Health ${day.scores.health}`}
+                      {`${day.dateStr} (${day.weekdayName.slice(0, 3)}) · ${day.paksha} ${day.tithiName} · ${day.tara.name} Tara\n${ring.label}: ${score}/100 (Conf. ${day.confidence[ring.domain].score}%)\nFin ${day.scores.financial} · Car ${day.scores.professional} · Hlt ${day.scores.health} · Luck ${day.scores.luck} · Rom ${day.scores.romance} · Spi ${day.scores.spirituality}`}
                     </title>
                   </path>
                 );
@@ -216,7 +219,7 @@ export function YantraHeatMap({
         <span className="yantra-leg-item"><i style={{ background: '#b03224' }} /> Hibernation (&lt;42)</span>
       </div>
       <div className="yantra-ring-key">
-        Rings (outer → inner): <strong>Selected Focus</strong> · Financial · Professional · Health · Click any wedge to inspect that day.
+        Rings (outer → inner): <strong>Selected Focus</strong> · Finance · Career · Health · Luck · Romance · Spirituality · Click any wedge to inspect.
       </div>
     </div>
   );

@@ -38,7 +38,10 @@ import type { SavedProfile } from '../data/savedProfiles';
 import { useDisplayLang } from '../context/DisplayLangContext';
 
 interface BacktestLabViewProps {
+  activeChart: KundaliChart | null;
+  activeProfileId: string;
   savedProfiles: SavedProfile[];
+  onSelectProfile: (profileId: string) => void;
   onSaveChart: (chart: KundaliChart) => { saved: SavedProfile; updated: boolean };
 }
 
@@ -80,9 +83,16 @@ function getTodayDateStr(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
-export function BacktestLabView({ savedProfiles, onSaveChart }: BacktestLabViewProps) {
+export function BacktestLabView({
+  activeChart,
+  activeProfileId,
+  savedProfiles,
+  onSelectProfile,
+  onSaveChart,
+}: BacktestLabViewProps) {
   const { planet, planetAbbr, planetSub, sign, dashaPair } = useDisplayLang();
-  const [selectedKey, setSelectedKey] = useState<string>(`ref:${REFERENCE_PROFILES[0].id}`);
+  // `overrideRefKey` lets users inspect a built-in public leader without losing the shared active Kundali!
+  const [overrideRefKey, setOverrideRefKey] = useState<string | null>(null);
   const [horizonFilter, setHorizonFilter] = useState<HorizonFilter>('all');
   const [selectedPhaseKey, setSelectedPhaseKey] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
@@ -96,12 +106,19 @@ export function BacktestLabView({ savedProfiles, onSaveChart }: BacktestLabViewP
   const [evRating, setEvRating] = useState<PhaseRating>('good');
   const [evDesc, setEvDesc] = useState('');
 
-  // Resolve selected subject (Reference leader vs Saved Kundali)
+  // Resolve selected subject: defaults to the active Kundali (synced with Kundali & Time Analysis)
+  const activeKey = activeProfileId
+    ? `saved:${activeProfileId}`
+    : activeChart
+    ? `active:${activeChart.input.date}|${activeChart.input.time.slice(0, 5)}|${activeChart.input.placeLabel.toLowerCase()}`
+    : `ref:${REFERENCE_PROFILES[0].id}`;
+  const selectedKey = overrideRefKey ?? activeKey;
+
   const isRef = selectedKey.startsWith('ref:');
   const refProfile = isRef
     ? REFERENCE_PROFILES.find((p) => `ref:${p.id}` === selectedKey) ?? REFERENCE_PROFILES[0]
     : null;
-  const savedProfile = !isRef
+  const savedProfile = selectedKey.startsWith('saved:')
     ? savedProfiles.find((p) => `saved:${p.id}` === selectedKey) ?? null
     : null;
 
@@ -109,6 +126,8 @@ export function BacktestLabView({ savedProfiles, onSaveChart }: BacktestLabViewP
     ? referenceProfileToBirthInput(refProfile)
     : savedProfile
     ? profileToBirthInput(savedProfile)
+    : activeChart
+    ? activeChart.input
     : referenceProfileToBirthInput(REFERENCE_PROFILES[0]);
 
   const customEvents = useMemo(
@@ -175,7 +194,7 @@ export function BacktestLabView({ savedProfiles, onSaveChart }: BacktestLabViewP
     setSaveNotice(
       updated
         ? `Updated "${saved.displayName}" in Saved Kundalis`
-        : `Added "${saved.displayName}" to Saved Kundalis — now available in Kundali, Vedic Guru & Match Making`
+        : `Added "${saved.displayName}" to Saved Kundalis — now available in Kundali, Time Analysis & Match Making`
     );
   }
 
@@ -234,6 +253,24 @@ export function BacktestLabView({ savedProfiles, onSaveChart }: BacktestLabViewP
         {/* Subject Selector Buttons + Saved Kundalis Picker */}
         <div className="bt-selector-bar no-print">
           <div className="bt-ref-pills">
+            {activeChart && (
+              <button
+                type="button"
+                className={`bt-profile-pill bt-active-pill${!isRef ? ' is-active' : ''}`}
+                onClick={() => {
+                  setOverrideRefKey(null);
+                  setSelectedPhaseKey(null);
+                  setSaveNotice(null);
+                }}
+              >
+                <span className="bt-pill-name">
+                  {activeChart.input.name.trim() || 'Active Kundali'}
+                </span>
+                <span className="bt-pill-meta">
+                  Active Profile · {sign(activeChart.lagna.signIndex)}
+                </span>
+              </button>
+            )}
             {REFERENCE_PROFILES.map((p) => {
               const key = `ref:${p.id}`;
               return (
@@ -242,7 +279,7 @@ export function BacktestLabView({ savedProfiles, onSaveChart }: BacktestLabViewP
                   type="button"
                   className={`bt-profile-pill${selectedKey === key ? ' is-active' : ''}`}
                   onClick={() => {
-                    setSelectedKey(key);
+                    setOverrideRefKey(key);
                     setSelectedPhaseKey(null);
                     setSaveNotice(null);
                   }}
@@ -259,18 +296,20 @@ export function BacktestLabView({ savedProfiles, onSaveChart }: BacktestLabViewP
           {savedProfiles.length > 0 && (
             <div className="bt-saved-wrap">
               <select
-                aria-label="Test one of your saved Kundalis"
+                aria-label="Switch active saved Kundali for Backtest Lab"
                 className="input input-sm"
-                value={isRef ? '' : selectedKey}
+                value={!isRef && activeProfileId ? `saved:${activeProfileId}` : ''}
                 onChange={(e) => {
                   if (e.target.value) {
-                    setSelectedKey(e.target.value);
+                    const id = e.target.value.replace(/^saved:/, '');
+                    onSelectProfile(id);
+                    setOverrideRefKey(null);
                     setSelectedPhaseKey(null);
                     setSaveNotice(null);
                   }
                 }}
               >
-                <option value="">Or test a Saved Kundali…</option>
+                <option value="">Switch Saved Kundali…</option>
                 {savedProfiles.map((sp) => (
                   <option key={sp.id} value={`saved:${sp.id}`}>
                     {sp.displayName} ({sign(sp.lagnaSign)})
