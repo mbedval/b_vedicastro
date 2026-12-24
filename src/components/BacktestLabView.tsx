@@ -1,7 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  BookmarkPlus,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   FlaskConical,
@@ -13,9 +11,6 @@ import {
 } from 'lucide-react';
 import {
   RATING_LABELS,
-  REFERENCE_DB_VERSION,
-  REFERENCE_PROFILES,
-  referenceProfileToBirthInput,
   runBacktest,
 } from '../astro/backtest';
 import type {
@@ -26,6 +21,7 @@ import type {
   TimeHorizon,
 } from '../astro/backtest';
 import { computeVimshottariDasha } from '../astro/dasha';
+import { formatProfileName } from '../astro/naming';
 import { addDaysToDateStr, computeWeeklyPlanetMatrix } from '../astro/nakshatraTiming';
 import type { KundaliChart } from '../astro/types';
 import {
@@ -33,16 +29,11 @@ import {
   deleteCustomEvent,
   loadCustomEventsForSubject,
 } from '../data/customBacktestEvents';
-import { profileToBirthInput } from '../data/savedProfiles';
-import type { SavedProfile } from '../data/savedProfiles';
 import { useDisplayLang } from '../context/DisplayLangContext';
 
 interface BacktestLabViewProps {
   activeChart: KundaliChart | null;
   activeProfileId: string;
-  savedProfiles: SavedProfile[];
-  onSelectProfile: (profileId: string) => void;
-  onSaveChart: (chart: KundaliChart) => { saved: SavedProfile; updated: boolean };
 }
 
 type HorizonFilter = 'all' | TimeHorizon;
@@ -86,17 +77,16 @@ function getTodayDateStr(): string {
 export function BacktestLabView({
   activeChart,
   activeProfileId,
-  savedProfiles,
-  onSelectProfile,
-  onSaveChart,
 }: BacktestLabViewProps) {
   const { planet, planetAbbr, planetSub, sign, dashaPair } = useDisplayLang();
-  // `overrideRefKey` lets users inspect a built-in public leader without losing the shared active Kundali!
-  const [overrideRefKey, setOverrideRefKey] = useState<string | null>(null);
   const [horizonFilter, setHorizonFilter] = useState<HorizonFilter>('all');
   const [selectedPhaseKey, setSelectedPhaseKey] = useState<string | null>(null);
-  const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [customVersion, setCustomVersion] = useState(0);
+
+  // Clear inspected phase when switching active profile in the shared Kundali Suite bar
+  useEffect(() => {
+    setSelectedPhaseKey(null);
+  }, [activeProfileId]);
   const [weekStart, setWeekStart] = useState<string>(() => getMondayOfDate(getTodayDateStr()));
 
   // Custom event training form
@@ -106,48 +96,31 @@ export function BacktestLabView({
   const [evRating, setEvRating] = useState<PhaseRating>('good');
   const [evDesc, setEvDesc] = useState('');
 
-  // Resolve selected subject: defaults to the active Kundali (synced with Kundali & Time Analysis)
-  const activeKey = activeProfileId
+  // Always analyze the active Kundali synced with the top Kundali Suite bar
+  const selectedKey = activeProfileId
     ? `saved:${activeProfileId}`
     : activeChart
     ? `active:${activeChart.input.date}|${activeChart.input.time.slice(0, 5)}|${activeChart.input.placeLabel.toLowerCase()}`
-    : `ref:${REFERENCE_PROFILES[0].id}`;
-  const selectedKey = overrideRefKey ?? activeKey;
-
-  const isRef = selectedKey.startsWith('ref:');
-  const refProfile = isRef
-    ? REFERENCE_PROFILES.find((p) => `ref:${p.id}` === selectedKey) ?? REFERENCE_PROFILES[0]
-    : null;
-  const savedProfile = selectedKey.startsWith('saved:')
-    ? savedProfiles.find((p) => `saved:${p.id}` === selectedKey) ?? null
-    : null;
-
-  const subjectInput = refProfile
-    ? referenceProfileToBirthInput(refProfile)
-    : savedProfile
-    ? profileToBirthInput(savedProfile)
-    : activeChart
-    ? activeChart.input
-    : referenceProfileToBirthInput(REFERENCE_PROFILES[0]);
+    : '';
 
   const customEvents = useMemo(
-    () => loadCustomEventsForSubject(selectedKey),
+    () => (selectedKey ? loadCustomEventsForSubject(selectedKey) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [selectedKey, customVersion]
   );
 
   const combinedEvents = useMemo(
-    () => [...(refProfile?.events ?? []), ...customEvents].sort((a, b) => a.eventDate.localeCompare(b.eventDate)),
-    [refProfile, customEvents]
+    () => [...customEvents].sort((a, b) => a.eventDate.localeCompare(b.eventDate)),
+    [customEvents]
   );
 
   const report = useMemo(
-    () => runBacktest(subjectInput, combinedEvents),
-    [subjectInput, combinedEvents]
+    () => (activeChart ? runBacktest(activeChart.input, combinedEvents) : null),
+    [activeChart, combinedEvents]
   );
 
   const currentMdSpectrum = useMemo(
-    () => report.mahadashaSpectrum.find((m) => m.horizon === 'current') ?? null,
+    () => report?.mahadashaSpectrum.find((m) => m.horizon === 'current') ?? null,
     [report]
   );
 
@@ -162,45 +135,33 @@ export function BacktestLabView({
   }, [currentMdSpectrum]);
 
   const weeklyMatrix = useMemo(() => {
+    if (!report) return null;
     const dasha = computeVimshottariDasha(report.chart, {
       asOfDate: new Date(`${todayIso}T12:00:00Z`),
     });
     return computeWeeklyPlanetMatrix(report.chart, weekStart, dasha, todayIso);
-  }, [report.chart, weekStart, todayIso]);
+  }, [report, weekStart, todayIso]);
 
-  // Aggregate portfolio accuracy across all 5 verified public-domain reference leaders
-  const portfolioStats = useMemo(() => {
-    let totalEvents = 0;
-    let hits = 0;
-    let partials = 0;
-    let misses = 0;
-    for (const p of REFERENCE_PROFILES) {
-      const r = runBacktest(referenceProfileToBirthInput(p), p.events);
-      totalEvents += r.metrics.totalEvents;
-      hits += r.metrics.hits;
-      partials += r.metrics.partials;
-      misses += r.metrics.misses;
-    }
-    const hitRatePct = totalEvents ? Math.round(((hits + partials * 0.5) / totalEvents) * 100) : 0;
-    const strictHitPct = totalEvents ? Math.round((hits / totalEvents) * 100) : 0;
-    return { totalProfiles: REFERENCE_PROFILES.length, totalEvents, hits, partials, misses, hitRatePct, strictHitPct };
-  }, []);
+  if (!activeChart || !report || !weeklyMatrix) {
+    return (
+      <div className="empty-state">
+        <p>
+          Select a profile from the top bar or add one in <strong>Profiles</strong> to run{' '}
+          <strong>Backtest Lab</strong>.
+        </p>
+      </div>
+    );
+  }
+
+  const subjectInput = activeChart.input;
+  const activeDisplayName = formatProfileName(subjectInput.name) || 'Active Kundali';
 
   const inspectedPhase: ScoredPhase | null =
     report.allPhases.find((p) => p.key === selectedPhaseKey) ?? report.currentPhase ?? report.allPhases[0] ?? null;
 
-  function handleSaveRefProfile() {
-    const { saved, updated } = onSaveChart(report.chart);
-    setSaveNotice(
-      updated
-        ? `Updated "${saved.displayName}" in Saved Kundalis`
-        : `Added "${saved.displayName}" to Saved Kundalis — now available in Kundali, Time Analysis & Match Making`
-    );
-  }
-
   function handleAddEvent(e: React.FormEvent) {
     e.preventDefault();
-    if (!evDate || !evTitle.trim()) return;
+    if (!selectedKey || !evDate || !evTitle.trim()) return;
     addCustomEvent(selectedKey, {
       eventDate: evDate,
       title: evTitle,
@@ -214,147 +175,56 @@ export function BacktestLabView({
   }
 
   function handleDeleteEvent(id: string | number) {
+    if (!selectedKey) return;
     deleteCustomEvent(selectedKey, id);
     setCustomVersion((v) => v + 1);
   }
 
   return (
     <div className="bt-page">
-      {/* Top Portfolio Overview Banner */}
+      {/* Top Overview Banner */}
       <div className="summary-strip">
         <div className="bt-top-row">
           <div>
             <div className="guru-eyebrow">
               <FlaskConical size={14} />
-              <span>Historical Strategy Backtest &amp; Phase Spectrum Lab (SQLite v{REFERENCE_DB_VERSION})</span>
+              <span>Dasha Phase Spectrum &amp; Milestone Calibration</span>
             </div>
-            <h2 className="chart-person-name">Backtest Lab — Public Leaders &amp; Custom Cases</h2>
+            <h2 className="chart-person-name">Backtest Lab — {activeDisplayName}</h2>
             <p className="chart-meta-line">
-              Tests our classical Dasha scoring model (lordship, Yogakaraka, D1/D9 dignity, Raj Yoga &amp; MD–AD axis) against verified real-world milestones.
+              Evaluates our classical Dasha scoring model (lordship, Yogakaraka, D1/D9 dignity, Raj Yoga &amp; MD–AD axis) against your own dated life milestones.
             </p>
           </div>
 
           <div className="bt-portfolio-stats">
             <div className="stat-box">
-              <span className="stat-label">Reference Cases</span>
-              <span className="stat-value mono">{portfolioStats.totalProfiles} leaders</span>
-              <span className="stat-detail mono">{portfolioStats.totalEvents} verified events</span>
+              <span className="stat-label">Logged Events</span>
+              <span className="stat-value mono">{report.metrics.totalEvents}</span>
+              <span className="stat-detail mono">for {activeDisplayName}</span>
             </div>
             <div className="stat-box">
-              <span className="stat-label">Aggregate Fit</span>
-              <span className="stat-value mono">{portfolioStats.hitRatePct}%</span>
+              <span className="stat-label">Model Fit</span>
+              <span className="stat-value mono">
+                {report.metrics.totalEvents > 0 ? `${report.metrics.hitRatePct}%` : '—'}
+              </span>
               <span className="stat-detail mono">
-                {portfolioStats.hits} hit · {portfolioStats.partials} close · {portfolioStats.misses} miss
+                {report.metrics.hits} hit · {report.metrics.partials} close · {report.metrics.misses} miss
               </span>
             </div>
           </div>
         </div>
-
-        {/* Subject Selector Buttons + Saved Kundalis Picker */}
-        <div className="bt-selector-bar no-print">
-          <div className="bt-ref-pills">
-            {activeChart && (
-              <button
-                type="button"
-                className={`bt-profile-pill bt-active-pill${!isRef ? ' is-active' : ''}`}
-                onClick={() => {
-                  setOverrideRefKey(null);
-                  setSelectedPhaseKey(null);
-                  setSaveNotice(null);
-                }}
-              >
-                <span className="bt-pill-name">
-                  {activeChart.input.name.trim() || 'Active Kundali'}
-                </span>
-                <span className="bt-pill-meta">
-                  Active Profile · {sign(activeChart.lagna.signIndex)}
-                </span>
-              </button>
-            )}
-            {REFERENCE_PROFILES.map((p) => {
-              const key = `ref:${p.id}`;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={`bt-profile-pill${selectedKey === key ? ' is-active' : ''}`}
-                  onClick={() => {
-                    setOverrideRefKey(key);
-                    setSelectedPhaseKey(null);
-                    setSaveNotice(null);
-                  }}
-                >
-                  <span className="bt-pill-name">{p.name}</span>
-                  <span className="bt-pill-meta">
-                    {p.sector.split('&')[0].trim()} · {p.roddenRating}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {savedProfiles.length > 0 && (
-            <div className="bt-saved-wrap">
-              <select
-                aria-label="Switch active saved Kundali for Backtest Lab"
-                className="input input-sm"
-                value={!isRef && activeProfileId ? `saved:${activeProfileId}` : ''}
-                onChange={(e) => {
-                  if (e.target.value) {
-                    const id = e.target.value.replace(/^saved:/, '');
-                    onSelectProfile(id);
-                    setOverrideRefKey(null);
-                    setSelectedPhaseKey(null);
-                    setSaveNotice(null);
-                  }
-                }}
-              >
-                <option value="">Switch Saved Kundali…</option>
-                {savedProfiles.map((sp) => (
-                  <option key={sp.id} value={`saved:${sp.id}`}>
-                    {sp.displayName} ({sign(sp.lagnaSign)})
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-        </div>
       </div>
 
-      {/* Active Subject Details + Save to Kundalis */}
+      {/* Active Subject Details */}
       <div className="table-card bt-subject-card">
         <div className="table-header-row">
           <div>
-            <h3 className="section-title">
-              {subjectInput.name || 'Saved Chart'}{' '}
-              {refProfile && <span className="pada-chip">Rodden {refProfile.roddenRating}</span>}
-            </h3>
+            <h3 className="section-title">{activeDisplayName}</h3>
             <p className="section-subtitle">
-              {refProfile
-                ? `${refProfile.role} · ${refProfile.summaryNote}`
-                : `${subjectInput.date} ${subjectInput.time} · ${subjectInput.placeLabel}`}
+              {subjectInput.date} {subjectInput.time} · {subjectInput.placeLabel}
             </p>
-            {refProfile && (
-              <p className="chart-meta-sub mono">
-                {refProfile.date} {refProfile.time} · {refProfile.placeLabel} ({refProfile.timezone}) · {refProfile.sourceNote}
-              </p>
-            )}
           </div>
-
-          {refProfile && (
-            <button type="button" className="secondary-btn no-print" onClick={handleSaveRefProfile}>
-              <BookmarkPlus size={15} />
-              Save to Saved Kundalis
-            </button>
-          )}
         </div>
-
-        {saveNotice && (
-          <div className="save-notice" role="status">
-            <CheckCircle2 size={14} />
-            <span>{saveNotice}</span>
-          </div>
-        )}
 
         <div className="summary-stats">
           <div className="stat-box">
@@ -921,9 +791,8 @@ export function BacktestLabView({
 
         <p className="dosha-disclaimer">
           This Backtest Lab evaluates a transparent classical Dasha scoring heuristic against
-          public-domain historical records (Rodden AA/A/B) and user-logged milestones for empirical
-          study. Hit rates vary across charts—treat astrology as exploratory cultural research, not
-          predictive proof or financial advice.
+          user-logged milestones for empirical study. Hit rates vary across charts—treat astrology
+          as exploratory cultural research, not predictive proof or financial advice.
         </p>
       </div>
     </div>

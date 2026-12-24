@@ -40,8 +40,8 @@ import type {
   FocusDomain,
 } from '../astro/nakshatraTiming';
 import { computeYearAnalysis } from '../astro/yearAnalysis';
+import { formatProfileName } from '../astro/naming';
 import type { KundaliChart } from '../astro/types';
-import type { SavedProfile } from '../data/savedProfiles';
 import { useDisplayLang } from '../context/DisplayLangContext';
 import { PulseWaveform } from './PulseWaveform';
 import type { PulsePoint } from './PulseWaveform';
@@ -51,9 +51,7 @@ import { YearHeatMap } from './YearHeatMap';
 
 interface VedicGuruViewProps {
   activeChart: KundaliChart | null;
-  savedProfiles: SavedProfile[];
-  selectedProfileId: string;
-  onSelectProfile: (profileId: string) => void;
+  onOpenTithiLookup?: (dateStr?: string) => void;
 }
 
 const MONTH_NAMES = [
@@ -106,9 +104,7 @@ function domainIcon(dom: Exclude<FocusDomain, 'overall'>) {
 
 export function VedicGuruView({
   activeChart,
-  savedProfiles,
-  selectedProfileId,
-  onSelectProfile,
+  onOpenTithiLookup,
 }: VedicGuruViewProps) {
   const { planet, planetSub, sign } = useDisplayLang();
   const [calendarMode, setCalendarMode] = useState<CalendarMode>('gregorian');
@@ -218,7 +214,7 @@ export function VedicGuruView({
   }
 
   const natalMoon = chart.planets.find((p) => p.id === 'Moon')!;
-  const personName = chart.input.name.trim() || 'Janma Kundali';
+  const personName = formatProfileName(chart.input.name) || 'Janma Kundali';
 
   function shiftPeriod(delta: number) {
     if (timeframe === 'year') {
@@ -382,24 +378,6 @@ export function VedicGuruView({
                 {dayReport.activePdLord ? `–${planet(dayReport.activePdLord)}` : ''}
               </strong>
             </p>
-          </div>
-
-          <div className="guru-user-select no-print">
-            {savedProfiles.length > 0 && (
-              <select
-                aria-label="Choose saved Kundali for Time Analysis report"
-                className="input input-sm"
-                value={selectedProfileId}
-                onChange={(e) => onSelectProfile(e.target.value)}
-              >
-                <option value="">Current chart ({personName})</option>
-                {savedProfiles.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.displayName} — {p.nakshatraName}
-                  </option>
-                ))}
-              </select>
-            )}
           </div>
         </div>
 
@@ -1189,6 +1167,7 @@ export function VedicGuruView({
         }
         selectedDate={selectedDate}
         onSelectDate={handleSelectDay}
+        onOpenTithiLookup={onOpenTithiLookup}
       />
 
       {/* Nakshatra-to-Planet Compatibility Table */}

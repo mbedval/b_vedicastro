@@ -23,6 +23,7 @@ interface BirthFormProps {
   error?: string | null;
   title?: string;
   subtitle?: string;
+  submitLabel?: string;
   sampleLabel?: string;
   namePlaceholder?: string;
   idPrefix?: string;
@@ -40,6 +41,7 @@ export function BirthForm({
   error = null,
   title = 'Birth Details',
   subtitle = 'Enter exact local time and place of birth',
+  submitLabel = 'Generate Kundali',
   sampleLabel = 'Sample',
   namePlaceholder = 'e.g. Aarav Sharma',
   idPrefix = 'birth',
@@ -439,7 +441,7 @@ export function BirthForm({
       {!hideSubmit && (
         <button type="submit" className="submit-btn">
           <Sparkles size={16} />
-          Generate Kundali
+          {submitLabel}
         </button>
       )}
     </form>

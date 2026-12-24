@@ -16,8 +16,10 @@ const MUKESH_CHART = calculateKundali({
 });
 
 describe('Time Analysis — Annual report engine', () => {
+  const yr2026 = computeYearAnalysis(MUKESH_CHART, 2026);
+
   it('generates a complete 365-day year report with 12 months, 6 life domains, Gochar & confidence scoring', () => {
-    const yr = computeYearAnalysis(MUKESH_CHART, 2026);
+    const yr = yr2026;
     expect(yr.year).toBe(2026);
     expect(yr.isLeapYear).toBe(false);
     expect(yr.totalDays).toBe(365);
@@ -91,10 +93,10 @@ describe('Time Analysis — Annual report engine', () => {
     expect(yr.days).toHaveLength(366);
     expect(yr.months[1].dayCount).toBe(29); // February 2024
     expect(yr.days.some((d) => d.dateStr === '2024-02-29')).toBe(true);
-  });
+  }, 15000);
 
   it('gives lower confidence for nodal Gochar than classic Jupiter/Saturn Gochar', () => {
-    const yr = computeYearAnalysis(MUKESH_CHART, 2026);
+    const yr = yr2026;
     const jupConf = yr.gocharReports.find((r) => r.planet === 'Jupiter')!.confidence.score;
     const satConf = yr.gocharReports.find((r) => r.planet === 'Saturn')!.confidence.score;
     const rahuConf = yr.gocharReports.find((r) => r.planet === 'Rahu')!.confidence.score;

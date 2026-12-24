@@ -4,16 +4,20 @@ import {
   Clock3,
   FlaskConical,
   HeartHandshake,
+  History,
   Orbit,
+  Star,
   UserCheck,
   Users,
 } from 'lucide-react';
+import { formatProfileName } from '../astro/naming';
 import type { KundaliChart } from '../astro/types';
 import type { SavedProfile } from '../data/savedProfiles';
 import { useDisplayLang } from '../context/DisplayLangContext';
+import vedicBanner from '../assets/vedic-mandala-banner.svg';
 
-export type WorkspaceApp = 'dashboard' | 'kundali' | 'match' | 'library';
-export type KundaliSubTab = 'chart' | 'time' | 'backtest';
+export type WorkspaceApp = 'dashboard' | 'kundali' | 'match' | 'library' | 'tithi' | 'profiles';
+export type KundaliSubTab = 'chart' | 'time' | 'backtest' | 'stars';
 
 interface DashboardViewProps {
   activeChart: KundaliChart | null;
@@ -21,6 +25,9 @@ interface DashboardViewProps {
   onOpenKundaliSuite: (subTab?: KundaliSubTab) => void;
   onOpenMatchMaking: () => void;
   onOpenDoshaLibrary: () => void;
+  onOpenTithiLookup: () => void;
+  onOpenStarsPlanets: () => void;
+  onOpenProfiles: () => void;
   onSelectProfile: (profileId: string) => void;
 }
 
@@ -30,16 +37,20 @@ export function DashboardView({
   onOpenKundaliSuite,
   onOpenMatchMaking,
   onOpenDoshaLibrary,
+  onOpenTithiLookup,
+  onOpenStarsPlanets,
+  onOpenProfiles,
   onSelectProfile,
 }: DashboardViewProps) {
   const { sign } = useDisplayLang();
-  const activeName = activeChart?.input.name.trim() || 'Current Chart';
+  const activeName = activeChart ? formatProfileName(activeChart.input.name) || 'Current Chart' : 'Current Chart';
   const activeMoon = activeChart?.planets.find((p) => p.id === 'Moon');
 
   return (
     <div className="hub-page">
-      {/* Welcome / Active Chart Context Strip */}
-      <div className="summary-strip hub-hero">
+      {/* Welcome / Active Chart Context Strip with Original Vedic Mandala Artwork */}
+      <div className="summary-strip hub-hero vedic-banner-hero">
+        <img src={vedicBanner} alt="" aria-hidden="true" className="hub-banner-art no-print" />
         <div className="hub-hero-copy">
           <div className="guru-eyebrow">
             <Orbit size={14} />
@@ -47,8 +58,9 @@ export function DashboardView({
           </div>
           <h2 className="chart-person-name hub-title">VedicAstro Dashboard</h2>
           <p className="chart-meta-line">
-            Choose one of the 3 modules below. Your selected profile stays synchronized across{' '}
-            <strong>Kundali</strong>, <strong>Time Analysis</strong>, and <strong>Backtest Lab</strong>.
+            Choose one of the modules below. Your selected profile stays synchronized across{' '}
+            <strong>Kundali</strong>, <strong>Time Analysis</strong>, <strong>Backtest Lab</strong>, and{' '}
+            <strong>Stars &amp; Planets</strong>.
           </p>
         </div>
 
@@ -77,11 +89,9 @@ export function DashboardView({
                         (activeChart.input.name.trim() || activeName).toLowerCase()
                   )?.id ?? ''
                 }
-                onChange={(e) => {
-                  if (e.target.value) onSelectProfile(e.target.value);
-                }}
+                onChange={(e) => onSelectProfile(e.target.value)}
               >
-                <option value="">Switch saved profile ({savedProfiles.length})…</option>
+                <option value="">Current Moment (Now)</option>
                 {savedProfiles.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.displayName} — {sign(p.lagnaSign)} / {sign(p.moonSign)}
@@ -101,7 +111,7 @@ export function DashboardView({
             <div className="hub-icon-box hub-icon-kundali" aria-hidden="true">
               <Orbit size={24} />
             </div>
-            <span className="pada-chip mono">3 Tools · Synced Profile</span>
+            <span className="pada-chip mono">4 Tools · Synced Profile</span>
           </div>
 
           <div className="hub-card-body">
@@ -133,6 +143,13 @@ export function DashboardView({
               onClick={() => onOpenKundaliSuite('backtest')}
             >
               <FlaskConical size={13} /> Backtest Lab
+            </button>
+            <button
+              type="button"
+              className="hub-sublink-btn"
+              onClick={() => onOpenKundaliSuite('stars')}
+            >
+              <Star size={13} /> Stars &amp; Planets
             </button>
           </div>
 
@@ -202,6 +219,96 @@ export function DashboardView({
             onClick={onOpenDoshaLibrary}
           >
             Open Dosha Library <ArrowRight size={15} />
+          </button>
+        </article>
+
+        {/* Tool 4: Tithi Lookup */}
+        <article className="hub-app-card hub-card-tithi">
+          <div className="hub-card-top">
+            <div className="hub-icon-box hub-icon-tithi" aria-hidden="true">
+              <History size={24} />
+            </div>
+            <span className="pada-chip mono">Any Date · Past / Future</span>
+          </div>
+
+          <div className="hub-card-body">
+            <h3 className="hub-card-title">4. Tithi Lookup</h3>
+            <p className="hub-card-desc">
+              Pick any historical, current, or future date to check exact Udaya Tithi start/end
+              timings, Nakshatra, Nitya Yoga, Karana, Rahu Kaal, Abhijit &amp; nearby sacred tithis.
+            </p>
+          </div>
+
+          <div className="hub-meta-row">
+            <span><History size={13} /> Also linked from Upcoming Tithis &amp; Remedy Schedule</span>
+          </div>
+
+          <button
+            type="button"
+            className="submit-btn hub-open-btn"
+            onClick={onOpenTithiLookup}
+          >
+            Open Tithi Lookup <ArrowRight size={15} />
+          </button>
+        </article>
+
+        {/* Tool 5: Stars & Planets */}
+        <article className="hub-app-card hub-card-stars">
+          <div className="hub-card-top">
+            <div className="hub-icon-box hub-icon-stars" aria-hidden="true">
+              <Star size={24} />
+            </div>
+            <span className="pada-chip mono">27 Stars · 9 Planets</span>
+          </div>
+
+          <div className="hub-card-body">
+            <h3 className="hub-card-title">5. Stars &amp; Planets</h3>
+            <p className="hub-card-desc">
+              Pick any Nakshatra to view exact running date/times, 4 Pada Navamsa transitions &amp;
+              favorable/unfavorable day time slots, or pick any Graha for its full zodiac transit timeline table.
+            </p>
+          </div>
+
+          <div className="hub-meta-row">
+            <span><Star size={13} /> Choghadiya, Brahma/Abhijit Muhurta, Rahu Kaal &amp; Gochar</span>
+          </div>
+
+          <button
+            type="button"
+            className="submit-btn hub-open-btn"
+            onClick={onOpenStarsPlanets}
+          >
+            Open Stars &amp; Planets <ArrowRight size={15} />
+          </button>
+        </article>
+
+        {/* Tool 6: Profile Manager */}
+        <article className="hub-app-card hub-card-profiles">
+          <div className="hub-card-top">
+            <div className="hub-icon-box hub-icon-profiles" aria-hidden="true">
+              <Users size={24} />
+            </div>
+            <span className="pada-chip mono">{savedProfiles.length} Saved</span>
+          </div>
+
+          <div className="hub-card-body">
+            <h3 className="hub-card-title">6. Profiles</h3>
+            <p className="hub-card-desc">
+              Dedicated page to add, edit, activate, search, delete, export, and import all saved
+              Kundali profiles in one clean place.
+            </p>
+          </div>
+
+          <div className="hub-meta-row">
+            <span><UserCheck size={13} /> Active: <strong>{activeName}</strong></span>
+          </div>
+
+          <button
+            type="button"
+            className="submit-btn hub-open-btn"
+            onClick={onOpenProfiles}
+          >
+            Manage Profiles <ArrowRight size={15} />
           </button>
         </article>
       </div>

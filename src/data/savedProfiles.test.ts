@@ -3,9 +3,12 @@ import { calculateKundali } from '../astro/kundali';
 import {
   clearSavedProfiles,
   deleteSavedProfile,
+  exportProfilesJson,
+  importProfilesJson,
   loadSavedProfiles,
   profileToBirthInput,
   saveProfileFromChart,
+  updateProfileById,
 } from './savedProfiles';
 
 function createMemoryStorage(): Storage {
@@ -93,5 +96,43 @@ describe('Saved Kundali profiles store', () => {
     const storage = createMemoryStorage();
     storage.setItem('vedicastro.savedProfiles.v1', '{invalid-json');
     expect(loadSavedProfiles(storage)).toEqual([]);
+  });
+
+  it('updates a profile in-place and supports deduplicated JSON export/import', () => {
+    const storageA = createMemoryStorage();
+    const storageB = createMemoryStorage();
+
+    const chart = calculateKundali({
+      name: 'Mukesh',
+      date: '1980-05-17',
+      time: '08:50:00',
+      placeLabel: 'Nawalgarh, Rajasthan, India',
+      latitude: 27.8518,
+      longitude: 75.274,
+      timezone: 'Asia/Kolkata',
+      ayanamsha: 'lahiri',
+      nodeType: 'mean',
+    });
+    const saved = saveProfileFromChart(chart, storageA).saved;
+
+    const renamedChart = calculateKundali({
+      ...chart.input,
+      name: 'Mukesh S.',
+    });
+    const upd = updateProfileById(saved.id, renamedChart, storageA);
+    expect(upd.updated?.id).toBe(saved.id);
+    expect(upd.updated?.displayName).toBe('Mukesh S.');
+
+    const json = exportProfilesJson(upd.profiles);
+    const imp1 = importProfilesJson(json, storageB);
+    expect(imp1.added).toBe(1);
+    expect(imp1.skipped).toBe(0);
+    expect(imp1.profiles[0].displayName).toBe('Mukesh S.');
+
+    // Re-importing same backup skips duplicates cleanly
+    const imp2 = importProfilesJson(json, storageB);
+    expect(imp2.added).toBe(0);
+    expect(imp2.skipped).toBe(1);
+    expect(imp2.profiles).toHaveLength(1);
   });
 });

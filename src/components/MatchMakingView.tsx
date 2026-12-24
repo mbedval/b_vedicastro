@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   BookmarkPlus,
   CheckCircle2,
+  FileDown,
   HeartHandshake,
   Info,
   MinusCircle,
@@ -13,6 +14,9 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AYANAMSHA_OPTIONS } from '../astro/constants';
+import { formatProfileName } from '../astro/naming';
+import { computeRelationshipSynastry, RELATIONSHIP_META } from '../astro/relationshipSynastry';
+import type { RelationshipMode } from '../astro/relationshipSynastry';
 import { computeCoupleDynamics } from '../astro/coupleDynamics';
 import { enrichMatchDoshas } from '../astro/doshas';
 import { calculateKundali } from '../astro/kundali';
@@ -32,8 +36,15 @@ import { BirthForm } from './BirthForm';
 import { CoupleDynamicsPanel } from './CoupleDynamicsPanel';
 import { DoshaReportPanel } from './DoshaReportPanel';
 import { NorthIndianChart } from './NorthIndianChart';
+import { RelationshipSynastryPanel } from './RelationshipSynastryPanel';
 import { SouthIndianChart } from './SouthIndianChart';
+import {
+  buildCoupleMatchPdfHtml,
+  buildRelationshipPdfHtml,
+  openA4PdfPreviewWindow,
+} from '../utils/matchPdfReport';
 
+type MatchMode = 'couple' | RelationshipMode;
 type RoleType = 'purush' | 'prakriti';
 
 const INITIAL_FIRST: BirthInput = {
@@ -229,7 +240,7 @@ function FriendshipTableRows({
 
 function formatRoleName(name: string, role: RoleType): string {
   const roleLabel = role === 'purush' ? 'Purush' : 'Prakriti';
-  const trimmed = name.trim();
+  const trimmed = formatProfileName(name);
   if (!trimmed || trimmed.toLowerCase() === roleLabel.toLowerCase()) {
     return roleLabel;
   }
@@ -240,10 +251,14 @@ function RoleRadioGroup({
   value,
   onChange,
   label,
+  labelA = 'Purush',
+  labelB = 'Prakriti',
 }: {
   value: RoleType;
   onChange: (next: RoleType) => void;
   label: string;
+  labelA?: string;
+  labelB?: string;
 }) {
   return (
     <div className="segmented" role="radiogroup" aria-label={label}>
@@ -254,7 +269,7 @@ function RoleRadioGroup({
         className={`seg-btn${value === 'purush' ? ' is-active' : ''}`}
         onClick={() => onChange('purush')}
       >
-        Purush
+        {labelA}
       </button>
       <button
         type="button"
@@ -263,7 +278,7 @@ function RoleRadioGroup({
         className={`seg-btn${value === 'prakriti' ? ' is-active' : ''}`}
         onClick={() => onChange('prakriti')}
       >
-        Prakriti
+        {labelB}
       </button>
     </div>
   );
@@ -330,7 +345,8 @@ function SavedProfilePicker({
 }
 
 export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewProps) {
-  const { planet, sign } = useDisplayLang();
+  const { lang, planet, sign } = useDisplayLang();
+  const [matchMode, setMatchMode] = useState<MatchMode>('couple');
   const [p1Form, setP1Form] = useState<BirthInput>(INITIAL_FIRST);
   const [p2Form, setP2Form] = useState<BirthInput>(INITIAL_SECOND);
   const [selectedId1, setSelectedId1] = useState<string>('');
@@ -364,14 +380,25 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
 
   const report = computed.report;
   const enrichedDoshas = useMemo(
-    () => (report ? enrichMatchDoshas(report) : []),
-    [report]
+    () => (report && matchMode === 'couple' ? enrichMatchDoshas(report) : []),
+    [report, matchMode]
   );
   const coupleDynamics = useMemo(
-    () => (report ? computeCoupleDynamics(report) : null),
-    [report]
+    () => (report && matchMode === 'couple' ? computeCoupleDynamics(report) : null),
+    [report, matchMode]
   );
+  const relationshipSynastry = useMemo(() => {
+    if (!report || matchMode === 'couple') return null;
+    // In `computed`, report.partner1 is always Role A (Purush / Father / Mother / Sibling A / Friend A)
+    // and report.partner2 is always Role B (Prakriti / Child / Sibling B / Friend B)
+    return computeRelationshipSynastry(report.partner1, report.partner2, matchMode);
+  }, [report, matchMode]);
   const activeError = formError ?? computed.error;
+
+  const relRoleA =
+    matchMode === 'couple' ? 'Purush' : RELATIONSHIP_META[matchMode].roleALabel;
+  const relRoleB =
+    matchMode === 'couple' ? 'Prakriti' : RELATIONSHIP_META[matchMode].roleBLabel;
 
   const purushDisplay = report
     ? formatRoleName(report.partner1.input.name, 'purush')
@@ -477,15 +504,75 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
     setSaveNotice(null);
   }
 
+  function handleOpenA4Pdf() {
+    if (!report) return;
+    const html =
+      matchMode === 'couple' && coupleDynamics
+        ? buildCoupleMatchPdfHtml({
+            report,
+            dynamics: coupleDynamics,
+            enrichedDoshas,
+            lang,
+          })
+        : relationshipSynastry
+        ? buildRelationshipPdfHtml({ synastry: relationshipSynastry, lang })
+        : '';
+    if (!html) return;
+    const opened = openA4PdfPreviewWindow(html);
+    if (!opened) {
+      setFormError('Popup blocked by browser — please allow popups for this site to open the A4 PDF report preview.');
+    } else {
+      setFormError(null);
+    }
+  }
+
   return (
     <div className="match-page">
-      {/* Dual Purush / Prakriti Input Grid */}
+      {/* Relationship Type Selector */}
+      <div className="summary-strip rs-mode-strip no-print">
+        <div className="rs-mode-copy">
+          <div className="guru-eyebrow">
+            <HeartHandshake size={14} />
+            <span>Couple &amp; Non-Couple Vedic Synastry</span>
+          </div>
+          <p className="chart-meta-line" style={{ margin: 0 }}>
+            {matchMode === 'couple'
+              ? 'Couple Mode: 36-point Ashtakoota Milan, Romance, Finance, Health, Dosha cancellations & Symptoms (Purush & Prakriti).'
+              : `${RELATIONSHIP_META[matchMode].label} Mode (${RELATIONSHIP_META[matchMode].sanskritLabel}): ${RELATIONSHIP_META[matchMode].focusSummary}`}
+          </p>
+        </div>
+
+        <div className="segmented rs-mode-segmented" role="tablist" aria-label="Relationship type">
+          {(
+            [
+              { id: 'couple', label: 'Couple (Marriage)' },
+              { id: 'father_child', label: 'Father & Child (H9)' },
+              { id: 'mother_child', label: 'Mother & Child (H4)' },
+              { id: 'sibling', label: 'Sibling (H3)' },
+              { id: 'friend', label: 'Friend (H11)' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={matchMode === tab.id}
+              className={`seg-btn${matchMode === tab.id ? ' is-active' : ''}`}
+              onClick={() => setMatchMode(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Dual Role A / Role B Input Grid */}
       <div className="match-inputs-grid no-print">
         <BirthForm
           idPrefix="p1"
-          title={firstRole === 'purush' ? 'Purush' : 'Prakriti'}
-          subtitle="Select a saved user or enter birth details"
-          namePlaceholder={firstRole === 'purush' ? 'e.g. Aarav' : 'e.g. Ananya'}
+          title={firstRole === 'purush' ? relRoleA : relRoleB}
+          subtitle="Select a saved profile or enter birth details"
+          namePlaceholder={firstRole === 'purush' ? 'e.g. Mukesh' : 'e.g. Bhavyaa'}
           value={{ ...p1Form, ayanamsha, nodeType }}
           onChange={(next) => {
             setP1Form(next);
@@ -496,12 +583,14 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
               value={firstRole}
               onChange={(r) => handleRoleChange(1, r)}
               label="Role for first birth chart"
+              labelA={relRoleA}
+              labelB={relRoleB}
             />
           }
           topSlot={
             <SavedProfilePicker
               id="p1-saved-select"
-              roleLabel={firstRole === 'purush' ? 'Purush' : 'Prakriti'}
+              roleLabel={firstRole === 'purush' ? relRoleA : relRoleB}
               profiles={savedProfiles}
               selectedId={selectedId1}
               onSelect={(pid) => handleSelectSavedForCard(1, pid)}
@@ -514,9 +603,9 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
 
         <BirthForm
           idPrefix="p2"
-          title={secondRole === 'purush' ? 'Purush' : 'Prakriti'}
-          subtitle="Select a saved user or enter birth details"
-          namePlaceholder={secondRole === 'purush' ? 'e.g. Aarav' : 'e.g. Ananya'}
+          title={secondRole === 'purush' ? relRoleA : relRoleB}
+          subtitle="Select a saved profile or enter birth details"
+          namePlaceholder={secondRole === 'purush' ? 'e.g. Mukesh' : 'e.g. Bhavyaa'}
           value={{ ...p2Form, ayanamsha, nodeType }}
           onChange={(next) => {
             setP2Form(next);
@@ -527,12 +616,14 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
               value={secondRole}
               onChange={(r) => handleRoleChange(2, r)}
               label="Role for second birth chart"
+              labelA={relRoleA}
+              labelB={relRoleB}
             />
           }
           topSlot={
             <SavedProfilePicker
               id="p2-saved-select"
-              roleLabel={secondRole === 'purush' ? 'Purush' : 'Prakriti'}
+              roleLabel={secondRole === 'purush' ? relRoleA : relRoleB}
               profiles={savedProfiles}
               selectedId={selectedId2}
               onSelect={(pid) => handleSelectSavedForCard(2, pid)}
@@ -605,6 +696,12 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
           <button type="button" className="secondary-btn" onClick={handleLoadSample}>
             Sample Couple
           </button>
+          {report && (
+            <button type="button" className="secondary-btn" onClick={handleOpenA4Pdf}>
+              <FileDown size={15} />
+              A4 PDF Report
+            </button>
+          )}
           <button type="button" className="submit-btn match-submit-btn" onClick={handleCalculate}>
             <HeartHandshake size={16} />
             Calculate Match
@@ -618,7 +715,11 @@ export function MatchMakingView({ savedProfiles, onSaveChart }: MatchMakingViewP
         </div>
       )}
 
-      {report && (
+      {report && matchMode !== 'couple' && relationshipSynastry && (
+        <RelationshipSynastryPanel synastry={relationshipSynastry} />
+      )}
+
+      {report && matchMode === 'couple' && (
         <>
           {/* Score Hero Strip */}
           <div className="summary-strip match-hero-card">

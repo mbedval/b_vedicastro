@@ -1,25 +1,25 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  BookmarkCheck,
   Clock3,
   FlaskConical,
   Languages,
   Orbit,
   Printer,
-  Trash2,
+  Star,
   UserCheck,
-  Users,
 } from 'lucide-react';
+import { AYANAMSHA_OPTIONS } from './astro/constants';
 import { computeVimshottariDasha } from './astro/dasha';
 import type { DashaYearBasis } from './astro/dasha';
 import { analyzeNatalDoshas } from './astro/doshas';
 import { calculateKundali } from './astro/kundali';
+import { formatProfileName } from './astro/naming';
 import { computeNavamsaChart } from './astro/navamsa';
-import type { BirthInput, ChartStyle, GrahaId, KundaliChart } from './astro/types';
+import vedicEmblem from './assets/vedic-kundali-emblem.svg';
+import type { AyanamshaType, BirthInput, ChartStyle, GrahaId, KundaliChart } from './astro/types';
 import { useDisplayLang } from './context/DisplayLangContext';
 import { BacktestLabView } from './components/BacktestLabView';
-import { BirthForm } from './components/BirthForm';
 import { ChartSummary } from './components/ChartSummary';
 import { DashboardView } from './components/DashboardView';
 import type { KundaliSubTab, WorkspaceApp } from './components/DashboardView';
@@ -28,7 +28,10 @@ import { DoshaReportPanel } from './components/DoshaReportPanel';
 import { MatchMakingView } from './components/MatchMakingView';
 import { NorthIndianChart } from './components/NorthIndianChart';
 import { PlanetTable } from './components/PlanetTable';
+import { ProfilesView } from './components/ProfilesView';
 import { SouthIndianChart } from './components/SouthIndianChart';
+import { StarsPlanetsView } from './components/StarsPlanetsView';
+import { TithiLookupView } from './components/TithiLookupView';
 import { VedicGuruView } from './components/VedicGuruView';
 import { VimshottariDashaCard } from './components/VimshottariDashaCard';
 import {
@@ -37,34 +40,68 @@ import {
   loadSavedProfiles,
   profileToBirthInput,
   saveProfileFromChart,
+  updateProfileById,
 } from './data/savedProfiles';
 import type { SavedProfile } from './data/savedProfiles';
 
 const ACTIVE_PROFILE_STORAGE_KEY = 'vedicastro.activeProfileId.v1';
 
-const INITIAL_INPUT: BirthInput = {
-  name: '',
-  date: '1995-05-15',
-  time: '08:30:00',
-  placeLabel: 'New Delhi, Delhi, India',
-  latitude: 28.6139,
-  longitude: 77.209,
-  timezone: 'Asia/Kolkata',
-  ayanamsha: 'lahiri',
-  nodeType: 'mean',
+const TZ_DEFAULT_PLACE: Record<string, { placeLabel: string; latitude: number; longitude: number }> = {
+  'Asia/Kolkata': { placeLabel: 'New Delhi, Delhi, India', latitude: 28.6139, longitude: 77.209 },
+  'Asia/Calcutta': { placeLabel: 'New Delhi, Delhi, India', latitude: 28.6139, longitude: 77.209 },
+  'Asia/Dubai': { placeLabel: 'Dubai, UAE', latitude: 25.2048, longitude: 55.2708 },
+  'Asia/Singapore': { placeLabel: 'Singapore', latitude: 1.3521, longitude: 103.8198 },
+  'Asia/Tokyo': { placeLabel: 'Tokyo, Japan', latitude: 35.6762, longitude: 139.6503 },
+  'Europe/London': { placeLabel: 'London, United Kingdom', latitude: 51.5074, longitude: -0.1278 },
+  'Europe/Paris': { placeLabel: 'Paris, France', latitude: 48.8566, longitude: 2.3522 },
+  'Europe/Berlin': { placeLabel: 'Berlin, Germany', latitude: 52.52, longitude: 13.405 },
+  'America/New_York': { placeLabel: 'New York, United States', latitude: 40.7128, longitude: -74.006 },
+  'America/Chicago': { placeLabel: 'Chicago, United States', latitude: 41.8781, longitude: -87.6298 },
+  'America/Los_Angeles': { placeLabel: 'Los Angeles, United States', latitude: 34.0522, longitude: -118.2437 },
+  'Australia/Sydney': { placeLabel: 'Sydney, Australia', latitude: -33.8688, longitude: 151.2093 },
 };
 
-const SAMPLE_INPUT: BirthInput = {
-  name: 'India Independence',
-  date: '1947-08-15',
-  time: '00:00:00',
-  placeLabel: 'New Delhi, Delhi, India',
-  latitude: 28.6139,
-  longitude: 77.209,
-  timezone: 'Asia/Kolkata',
-  ayanamsha: 'lahiri',
-  nodeType: 'mean',
-};
+function buildCurrentMomentInput(coords?: { latitude: number; longitude: number }): BirthInput {
+  const now = new Date();
+  const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+  const detectedTz = (() => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+    } catch {
+      return 'Asia/Kolkata';
+    }
+  })();
+
+  if (coords && Number.isFinite(coords.latitude) && Number.isFinite(coords.longitude)) {
+    const latLabel = `${Math.abs(coords.latitude).toFixed(2)}°${coords.latitude >= 0 ? 'N' : 'S'}`;
+    const lonLabel = `${Math.abs(coords.longitude).toFixed(2)}°${coords.longitude >= 0 ? 'E' : 'W'}`;
+    return {
+      name: 'Current Moment (Now)',
+      date,
+      time,
+      placeLabel: `Current Location (${latLabel}, ${lonLabel})`,
+      latitude: Number(coords.latitude.toFixed(4)),
+      longitude: Number(coords.longitude.toFixed(4)),
+      timezone: detectedTz,
+      ayanamsha: 'lahiri',
+      nodeType: 'mean',
+    };
+  }
+
+  const fallback = TZ_DEFAULT_PLACE[detectedTz] ?? TZ_DEFAULT_PLACE['Asia/Kolkata'];
+  return {
+    name: 'Current Moment (Now)',
+    date,
+    time,
+    placeLabel: `${fallback.placeLabel} (Local TZ)`,
+    latitude: fallback.latitude,
+    longitude: fallback.longitude,
+    timezone: detectedTz,
+    ayanamsha: 'lahiri',
+    nodeType: 'mean',
+  };
+}
 
 function loadInitialActiveId(): string {
   try {
@@ -91,7 +128,7 @@ function resolveInitialInput(profiles: SavedProfile[], activeId: string): BirthI
     const match = profiles.find((p) => p.id === activeId);
     if (match) return profileToBirthInput(match);
   }
-  return INITIAL_INPUT;
+  return buildCurrentMomentInput();
 }
 
 function computeSafe(input: BirthInput): { chart: KundaliChart | null; error: string | null } {
@@ -109,24 +146,50 @@ export function App() {
   const { lang, setLang, sign } = useDisplayLang();
   const [activeApp, setActiveApp] = useState<WorkspaceApp>('dashboard');
   const [kundaliSubTab, setKundaliSubTab] = useState<KundaliSubTab>('chart');
+  const [tithiInitialDate, setTithiInitialDate] = useState<string | undefined>(undefined);
   const [savedProfiles, setSavedProfiles] = useState<SavedProfile[]>(() => loadSavedProfiles());
   const [activeProfileId, setActiveProfileId] = useState<string>(() => {
     const initialProfiles = loadSavedProfiles();
     const storedId = loadInitialActiveId();
     return initialProfiles.some((p) => p.id === storedId) ? storedId : '';
   });
-  const [formInput, setFormInput] = useState<BirthInput>(() =>
-    resolveInitialInput(loadSavedProfiles(), loadInitialActiveId())
-  );
   const [submittedInput, setSubmittedInput] = useState<BirthInput>(() =>
     resolveInitialInput(loadSavedProfiles(), loadInitialActiveId())
   );
+  const userTouchedProfileRef = useRef(false);
   const [chartStyle, setChartStyle] = useState<ChartStyle>('north');
   const [division, setDivision] = useState<'D1' | 'D9'>('D1');
   const [dashaYearBasis, setDashaYearBasis] = useState<DashaYearBasis>('gregorian');
   const [highlightedGraha, setHighlightedGraha] = useState<GrahaId | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [saveNotice, setSaveNotice] = useState<string | null>(null);
+
+  // When no saved profile is selected, refine the default "Current Moment (Now)" chart
+  // with the user's actual browser coordinates (never overwriting a saved/edited profile).
+  useEffect(() => {
+    if (activeProfileId || userTouchedProfileRef.current) return;
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+    let cancelled = false;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (cancelled || userTouchedProfileRef.current) return;
+        const live = buildCurrentMomentInput({
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+        });
+        setSubmittedInput((prev) => ({
+          ...live,
+          ayanamsha: prev.ayanamsha,
+          nodeType: prev.nodeType,
+        }));
+      },
+      () => {
+        // Permission denied / unavailable — cleanly keep today/now + detected timezone fallback
+      },
+      { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [activeProfileId]);
 
   const computed = useMemo(() => computeSafe(submittedInput), [submittedInput]);
   const chart = computed.chart;
@@ -148,7 +211,6 @@ export function App() {
         : null,
     [chart, navamsa, dasha]
   );
-  const activeError = formError ?? computed.error;
   const displayedChart = division === 'D9' && navamsa ? navamsa.chart : chart;
 
   // Keep matched saved profile ID derived if user enters identical details directly
@@ -160,55 +222,26 @@ export function App() {
     return savedProfiles.find((p) => buildProfileSignature(p) === sig)?.id ?? '';
   }, [activeProfileId, savedProfiles, submittedInput]);
 
-  function handleFormChange(next: BirthInput) {
-    const settingsChanged =
-      next.ayanamsha !== formInput.ayanamsha || next.nodeType !== formInput.nodeType;
-    setFormInput(next);
-    setFormError(null);
-    if (settingsChanged) {
-      setSubmittedInput((prev) => ({
-        ...prev,
-        ayanamsha: next.ayanamsha,
-        nodeType: next.nodeType,
-      }));
-    }
-  }
-
-  function handleSubmit(input: BirthInput) {
-    const result = computeSafe(input);
-    if (result.error || !result.chart) {
-      setFormError(result.error);
-      setSaveNotice(null);
-      return;
-    }
-    setFormError(null);
-    setSubmittedInput(input);
-    const { profiles, saved, updated } = saveProfileFromChart(result.chart);
-    setSavedProfiles(profiles);
-    setActiveProfileId(saved.id);
-    persistActiveId(saved.id);
-    setSaveNotice(
-      updated
-        ? `Updated "${saved.displayName}" in saved list`
-        : `Saved "${saved.displayName}" for future use`
-    );
-  }
-
   function handleSelectSaved(profile: SavedProfile) {
+    userTouchedProfileRef.current = true;
     const next = profileToBirthInput(profile, {
-      ayanamsha: formInput.ayanamsha,
-      nodeType: formInput.nodeType,
+      ayanamsha: submittedInput.ayanamsha,
+      nodeType: submittedInput.nodeType,
     });
-    setFormInput(next);
     setSubmittedInput(next);
     setActiveProfileId(profile.id);
     persistActiveId(profile.id);
-    setFormError(null);
-    setSaveNotice(null);
   }
 
   function handleSelectProfileById(profileId: string) {
-    if (!profileId) return;
+    if (!profileId) {
+      userTouchedProfileRef.current = true;
+      const live = buildCurrentMomentInput();
+      setActiveProfileId('');
+      persistActiveId('');
+      setSubmittedInput((prev) => ({ ...live, ayanamsha: prev.ayanamsha, nodeType: prev.nodeType }));
+      return;
+    }
     const match = savedProfiles.find((p) => p.id === profileId);
     if (match) handleSelectSaved(match);
   }
@@ -217,8 +250,10 @@ export function App() {
     const next = deleteSavedProfile(id);
     setSavedProfiles(next);
     if (activeProfileId === id) {
+      const live = buildCurrentMomentInput();
       setActiveProfileId('');
       persistActiveId('');
+      setSubmittedInput(live);
     }
   }
 
@@ -228,13 +263,33 @@ export function App() {
     return { saved, updated };
   }
 
-  function handleLoadSample() {
-    setFormInput(SAMPLE_INPUT);
-    setSubmittedInput(SAMPLE_INPUT);
-    setActiveProfileId('');
-    persistActiveId('');
-    setFormError(null);
-    setSaveNotice(null);
+  function handleCreateProfileAndOpenKundali(chartToSave: KundaliChart) {
+    userTouchedProfileRef.current = true;
+    const { profiles, saved, updated } = saveProfileFromChart(chartToSave);
+    setSavedProfiles(profiles);
+    setActiveProfileId(saved.id);
+    persistActiveId(saved.id);
+    setSubmittedInput(chartToSave.input);
+    setActiveApp('kundali');
+    setKundaliSubTab('chart');
+    return { saved, updated };
+  }
+
+  function handleUpdateProfile(id: string, chartToSave: KundaliChart) {
+    const { profiles, updated } = updateProfileById(id, chartToSave);
+    setSavedProfiles(profiles);
+    if (updated && activeProfileId === id) {
+      const next = profileToBirthInput(updated, {
+        ayanamsha: submittedInput.ayanamsha,
+        nodeType: submittedInput.nodeType,
+      });
+      setSubmittedInput(next);
+    }
+    return updated;
+  }
+
+  function handleProfilesImported(profiles: SavedProfile[]) {
+    setSavedProfiles(profiles);
   }
 
   function openKundaliSuite(subTab: KundaliSubTab = 'chart') {
@@ -242,7 +297,12 @@ export function App() {
     setKundaliSubTab(subTab);
   }
 
-  const activeName = chart?.input.name.trim() || 'Current Chart';
+  function openTithiLookup(dateStr?: string) {
+    setTithiInitialDate(dateStr);
+    setActiveApp('tithi');
+  }
+
+  const activeName = chart ? formatProfileName(chart.input.name) || 'Current Chart' : 'Current Chart';
   const activeMoon = chart?.planets.find((p) => p.id === 'Moon');
 
   return (
@@ -255,11 +315,7 @@ export function App() {
           title="Return to VedicAstro Dashboard"
         >
           <div className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 36 36" width="32" height="32">
-              <rect x="4" y="4" width="28" height="28" rx="3" fill="#fffdf7" stroke="#9a3412" strokeWidth="1.8" />
-              <polygon points="18,4 32,18 18,32 4,18" fill="#f5e6cb" stroke="#7c5630" strokeWidth="1.4" />
-              <circle cx="18" cy="18" r="3.2" fill="#9a3412" />
-            </svg>
+            <img src={vedicEmblem} alt="" width="38" height="38" className="brand-emblem-img" />
           </div>
           <div className="brand-copy">
             <h1 className="brand-title">VedicAstro</h1>
@@ -283,6 +339,10 @@ export function App() {
                   ? 'Kundali Suite'
                   : activeApp === 'match'
                   ? 'Match Making'
+                  : activeApp === 'tithi'
+                  ? 'Tithi Lookup'
+                  : activeApp === 'profiles'
+                  ? 'Profiles'
                   : 'Dosha Library'}
               </span>
             </div>
@@ -337,7 +397,25 @@ export function App() {
             onOpenKundaliSuite={openKundaliSuite}
             onOpenMatchMaking={() => setActiveApp('match')}
             onOpenDoshaLibrary={() => setActiveApp('library')}
+            onOpenTithiLookup={() => openTithiLookup()}
+            onOpenStarsPlanets={() => openKundaliSuite('stars')}
+            onOpenProfiles={() => setActiveApp('profiles')}
             onSelectProfile={handleSelectProfileById}
+          />
+        </main>
+      ) : activeApp === 'profiles' ? (
+        /* PROFILE MANAGER (Dedicated Add/Edit/Delete/Backup page) */
+        <main>
+          <ProfilesView
+            activeChart={chart}
+            activeProfileId={resolvedActiveProfileId}
+            savedProfiles={savedProfiles}
+            onSaveProfile={handleCreateProfileAndOpenKundali}
+            onUpdateProfile={handleUpdateProfile}
+            onSelectProfile={handleSelectProfileById}
+            onDeleteProfile={handleDeleteSaved}
+            onProfilesImported={handleProfilesImported}
+            createDefaultInput={() => buildCurrentMomentInput()}
           />
         </main>
       ) : activeApp === 'match' ? (
@@ -353,11 +431,16 @@ export function App() {
         <main>
           <DoshaLibraryView />
         </main>
+      ) : activeApp === 'tithi' ? (
+        /* TOOL 4: TITHI LOOKUP (Historical & Future Date Panchang) */
+        <main>
+          <TithiLookupView activeChart={chart} initialDate={tithiInitialDate} />
+        </main>
       ) : (
-        /* APP 1: KUNDALI SUITE (Kundali | Time Analysis | Backtest Lab with shared active selection) */
+        /* APP 1: KUNDALI SUITE (Kundali | Time Analysis | Backtest Lab | Stars & Planets with shared active selection) */
         <div className="suite-shell">
           <div className="suite-subnav no-print">
-            <div className="segmented" role="tablist" aria-label="Kundali Suite views">
+            <div className="segmented suite-tabs-segmented" role="tablist" aria-label="Kundali Suite views">
               <button
                 type="button"
                 role="tab"
@@ -388,10 +471,23 @@ export function App() {
                 <FlaskConical size={13} />
                 Backtest Lab
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={kundaliSubTab === 'stars'}
+                className={`seg-btn app-nav-btn${kundaliSubTab === 'stars' ? ' is-active' : ''}`}
+                onClick={() => setKundaliSubTab('stars')}
+              >
+                <Star size={13} />
+                Stars &amp; Planets
+              </button>
             </div>
 
             <div className="suite-active-bar">
-              <span className="suite-active-pill" title="Same profile stays active across Kundali, Time Analysis & Backtest Lab">
+              <span
+                className="suite-active-pill"
+                title="Same profile stays active across Kundali, Time Analysis, Backtest Lab & Stars & Planets"
+              >
                 <UserCheck size={13} />
                 <strong>{activeName}</strong>
                 {chart && (
@@ -402,21 +498,19 @@ export function App() {
                 )}
               </span>
 
-              {savedProfiles.length > 0 && (
-                <select
-                  aria-label="Active profile across Kundali, Time Analysis & Backtest Lab"
-                  className="input input-sm suite-profile-select"
-                  value={resolvedActiveProfileId}
-                  onChange={(e) => handleSelectProfileById(e.target.value)}
-                >
-                  <option value="">Switch saved profile…</option>
-                  {savedProfiles.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.displayName} — {sign(p.lagnaSign)} / {sign(p.moonSign)}
-                    </option>
-                  ))}
-                </select>
-              )}
+              <select
+                aria-label="Active profile across Kundali Suite"
+                className="input input-sm suite-profile-select"
+                value={resolvedActiveProfileId}
+                onChange={(e) => handleSelectProfileById(e.target.value)}
+              >
+                <option value="">Current Moment (Now)</option>
+                {savedProfiles.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.displayName} — {p.nakshatraName} ({sign(p.moonSign)})
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -424,9 +518,7 @@ export function App() {
             <main>
               <VedicGuruView
                 activeChart={chart}
-                savedProfiles={savedProfiles}
-                selectedProfileId={resolvedActiveProfileId}
-                onSelectProfile={handleSelectProfileById}
+                onOpenTithiLookup={openTithiLookup}
               />
             </main>
           ) : kundaliSubTab === 'backtest' ? (
@@ -434,86 +526,17 @@ export function App() {
               <BacktestLabView
                 activeChart={chart}
                 activeProfileId={resolvedActiveProfileId}
-                savedProfiles={savedProfiles}
-                onSelectProfile={handleSelectProfileById}
-                onSaveChart={handleSaveChartDirect}
+              />
+            </main>
+          ) : kundaliSubTab === 'stars' ? (
+            <main>
+              <StarsPlanetsView
+                activeChart={chart}
+                selectedProfileId={resolvedActiveProfileId}
               />
             </main>
           ) : (
-            <main className="app-main">
-              <aside className="sidebar no-print">
-                <BirthForm
-                  value={formInput}
-                  onChange={handleFormChange}
-                  onSubmit={handleSubmit}
-                  onLoadSample={handleLoadSample}
-                  error={activeError}
-                />
-
-                {saveNotice && (
-                  <div className="save-notice" role="status">
-                    <BookmarkCheck size={14} />
-                    <span>{saveNotice}</span>
-                  </div>
-                )}
-
-                {/* Saved Kundalis User List */}
-                <div className="saved-list-card">
-                  <div className="saved-list-head">
-                    <div className="saved-list-title">
-                      <Users size={14} />
-                      <span>Saved Kundalis</span>
-                    </div>
-                    <span className="pada-chip">{savedProfiles.length}</span>
-                  </div>
-
-                  {savedProfiles.length === 0 ? (
-                    <p className="saved-list-empty">
-                      Click <strong>Generate Kundali</strong> to save charts here for quick reload across{' '}
-                      <strong>Time Analysis</strong>, <strong>Backtest Lab</strong> &amp; <strong>Match Making</strong>.
-                    </p>
-                  ) : (
-                    <div className="saved-list-items">
-                      {savedProfiles.map((profile) => {
-                        const isActive = profile.id === resolvedActiveProfileId;
-                        return (
-                          <div
-                            key={profile.id}
-                            className={`saved-item${isActive ? ' is-active' : ''}`}
-                          >
-                            <button
-                              type="button"
-                              className="saved-item-main"
-                              onClick={() => handleSelectSaved(profile)}
-                            >
-                              <div className="saved-item-name">{profile.displayName}</div>
-                              <div className="saved-item-meta mono">
-                                {sign(profile.lagnaSign)} · {sign(profile.moonSign)} ({profile.date})
-                              </div>
-                            </button>
-                            <button
-                              type="button"
-                              className="saved-item-del"
-                              aria-label={`Remove ${profile.displayName}`}
-                              title="Remove from saved list"
-                              onClick={() => handleDeleteSaved(profile.id)}
-                            >
-                              <Trash2 size={13} />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                <p className="engine-note">
-                  Calculations run locally in your browser using VSOP87/ELP2000 ephemeris
-                  (<code>astronomy-engine</code>) with IAU precession, nutation in longitude,
-                  and true obliquity of date.
-                </p>
-              </aside>
-
+            <main className="app-main-full">
               <section className="results-pane">
                 {chart ? (
                   <>
@@ -536,6 +559,48 @@ export function App() {
                           </div>
 
                           <div className="chart-toggles no-print">
+                            <select
+                              aria-label="Ayanamsha system"
+                              className="input input-sm"
+                              value={submittedInput.ayanamsha}
+                              onChange={(e) =>
+                                setSubmittedInput((prev) => ({
+                                  ...prev,
+                                  ayanamsha: e.target.value as AyanamshaType,
+                                }))
+                              }
+                            >
+                              {AYANAMSHA_OPTIONS.map((opt) => (
+                                <option key={opt.id} value={opt.id}>
+                                  {opt.shortLabel}
+                                </option>
+                              ))}
+                            </select>
+
+                            <div className="segmented" role="radiogroup" aria-label="Lunar node type">
+                              <button
+                                type="button"
+                                role="radio"
+                                aria-checked={submittedInput.nodeType === 'mean'}
+                                className={`seg-btn${submittedInput.nodeType === 'mean' ? ' is-active' : ''}`}
+                                onClick={() =>
+                                  setSubmittedInput((prev) => ({ ...prev, nodeType: 'mean' }))
+                                }
+                              >
+                                Mean
+                              </button>
+                              <button
+                                type="button"
+                                role="radio"
+                                aria-checked={submittedInput.nodeType === 'true'}
+                                className={`seg-btn${submittedInput.nodeType === 'true' ? ' is-active' : ''}`}
+                                onClick={() =>
+                                  setSubmittedInput((prev) => ({ ...prev, nodeType: 'true' }))
+                                }
+                              >
+                                True
+                              </button>
+                            </div>
                             <div className="segmented" role="radiogroup" aria-label="Chart division">
                               <button
                                 type="button"
@@ -637,7 +702,7 @@ export function App() {
                   </>
                 ) : (
                   <div className="empty-state">
-                    <p>Enter your birth details and click <strong>Generate Kundali</strong>.</p>
+                    <p>Open <strong>Profiles</strong> from the Dashboard to add a profile and view its Kundali.</p>
                   </div>
                 )}
               </section>

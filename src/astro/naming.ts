@@ -97,6 +97,22 @@ export function formatSignName(signOrIndex: number | string, lang: DisplayLang):
   return lang === 'hi' ? SIGN_HI_NAMES[idx] : SIGN_EN_NAMES[idx];
 }
 
+/**
+ * Converts a person/profile name into clean Name Case (e.g. "mukesh" -> "Mukesh",
+ * "aarav sharma" -> "Aarav Sharma", "m.k. jain" -> "M.K. Jain") while preserving
+ * internal hyphens and apostrophes.
+ */
+export function formatProfileName(raw: string): string {
+  const cleaned = raw.trim().replace(/\s+/g, ' ');
+  if (!cleaned) return '';
+  return cleaned
+    .split(' ')
+    .map((word) =>
+      word.replace(/(^|[.'’"-])([a-z])/g, (_, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`)
+    )
+    .join(' ');
+}
+
 export function formatSignSubName(signIndex: number, lang: DisplayLang): string {
   const idx = ((signIndex % 12) + 12) % 12;
   return lang === 'hi' ? SIGN_EN_NAMES[idx] : SIGN_HI_NAMES[idx];

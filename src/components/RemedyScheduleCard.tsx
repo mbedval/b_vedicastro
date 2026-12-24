@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BellPlus, CalendarHeart } from 'lucide-react';
+import { BellPlus, CalendarHeart, History } from 'lucide-react';
 import { buildRemedyIcsContent } from '../astro/remedySchedule';
 import type { ScheduledRemedyDay } from '../astro/remedySchedule';
 
@@ -11,6 +11,13 @@ interface RemedyScheduleCardProps {
   timeframeLabel: string;
   selectedDate: string;
   onSelectDate: (dateStr: string) => void;
+  onOpenTithiLookup?: (dateStr?: string) => void;
+  todayRefStr?: string;
+}
+
+function getLocalTodayStr(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
 function downloadIcs(day: ScheduledRemedyDay, personName: string) {
@@ -32,13 +39,24 @@ export function RemedyScheduleCard({
   timeframeLabel,
   selectedDate,
   onSelectDate,
+  onOpenTithiLookup,
+  todayRefStr,
 }: RemedyScheduleCardProps) {
   const [filter, setFilter] = useState<ScheduleFilter>('key');
   const [doshaFilter, setDoshaFilter] = useState<string>('all');
 
+  const todayStr = todayRefStr ?? getLocalTodayStr();
+
+  // Keep only today and future dates in the "Upcoming" reminders section
+  const upcomingSchedule = useMemo(
+    () => schedule.filter((day) => day.dateStr >= todayStr),
+    [schedule, todayStr]
+  );
+  const pastHiddenCount = schedule.length - upcomingSchedule.length;
+
   const uniqueDoshas = useMemo(() => {
     const map = new Map<string, string>();
-    for (const day of schedule) {
+    for (const day of upcomingSchedule) {
       for (const it of day.items) {
         if (it.source === 'dosha' && it.doshaId) {
           map.set(it.doshaId, it.doshaName);
@@ -46,13 +64,13 @@ export function RemedyScheduleCard({
       }
     }
     return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [schedule]);
+  }, [upcomingSchedule]);
 
-  const keyCount = schedule.filter((d) => d.isKeyTithi).length;
-  const doshaCount = schedule.filter((d) => d.hasDoshaRemedy).length;
+  const keyCount = upcomingSchedule.filter((d) => d.isKeyTithi).length;
+  const doshaCount = upcomingSchedule.filter((d) => d.hasDoshaRemedy).length;
 
   const filtered = useMemo(() => {
-    return schedule.filter((day) => {
+    return upcomingSchedule.filter((day) => {
       if (doshaFilter !== 'all') {
         return day.items.some((i) => i.doshaId === doshaFilter);
       }
@@ -60,7 +78,7 @@ export function RemedyScheduleCard({
       if (filter === 'dosha') return day.hasDoshaRemedy;
       return true;
     });
-  }, [schedule, filter, doshaFilter]);
+  }, [upcomingSchedule, filter, doshaFilter]);
 
   return (
     <div className="table-card remedy-schedule-card">
@@ -71,49 +89,80 @@ export function RemedyScheduleCard({
             Upcoming Tithis &amp; Remedy Schedule ({timeframeLabel})
           </h3>
           <p className="section-subtitle">
-            Never miss Amavasya, Purnima, Ekadashi, Pradosh, your Janma Nakshatra return, or personalized dosha practice days
+            Only today &amp; upcoming reminders are listed here (past events removed).
           </p>
         </div>
 
-        <div className="navatara-filter-pills no-print" role="tablist" aria-label="Filter remedy schedule">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={doshaFilter === 'all' && filter === 'key'}
-            className={`filter-pill filter-good${doshaFilter === 'all' && filter === 'key' ? ' is-active' : ''}`}
-            onClick={() => {
-              setDoshaFilter('all');
-              setFilter('key');
-            }}
-          >
-            Key Tithis ({keyCount})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={doshaFilter === 'all' && filter === 'dosha'}
-            className={`filter-pill filter-caution${doshaFilter === 'all' && filter === 'dosha' ? ' is-active' : ''}`}
-            onClick={() => {
-              setDoshaFilter('all');
-              setFilter('dosha');
-            }}
-          >
-            My Doshas ({doshaCount})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={doshaFilter === 'all' && filter === 'all'}
-            className={`filter-pill filter-all${doshaFilter === 'all' && filter === 'all' ? ' is-active' : ''}`}
-            onClick={() => {
-              setDoshaFilter('all');
-              setFilter('all');
-            }}
-          >
-            All Days ({schedule.length})
-          </button>
+        <div className="remedy-head-actions no-print">
+          {onOpenTithiLookup && (
+            <button
+              type="button"
+              className="secondary-btn tithi-history-link"
+              onClick={() => onOpenTithiLookup(selectedDate < todayStr ? selectedDate : undefined)}
+            >
+              <History size={14} />
+              Tithi Lookup
+            </button>
+          )}
+          <div className="navatara-filter-pills" role="tablist" aria-label="Filter remedy schedule">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={doshaFilter === 'all' && filter === 'key'}
+              className={`filter-pill filter-good${doshaFilter === 'all' && filter === 'key' ? ' is-active' : ''}`}
+              onClick={() => {
+                setDoshaFilter('all');
+                setFilter('key');
+              }}
+            >
+              Key Tithis ({keyCount})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={doshaFilter === 'all' && filter === 'dosha'}
+              className={`filter-pill filter-caution${doshaFilter === 'all' && filter === 'dosha' ? ' is-active' : ''}`}
+              onClick={() => {
+                setDoshaFilter('all');
+                setFilter('dosha');
+              }}
+            >
+              My Doshas ({doshaCount})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={doshaFilter === 'all' && filter === 'all'}
+              className={`filter-pill filter-all${doshaFilter === 'all' && filter === 'all' ? ' is-active' : ''}`}
+              onClick={() => {
+                setDoshaFilter('all');
+                setFilter('all');
+              }}
+            >
+              All Days ({upcomingSchedule.length})
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* Note about hidden past dates + link to Historical Tithi Lookup */}
+      {pastHiddenCount > 0 && (
+        <div className="remedy-past-notice no-print">
+          <span>
+            {pastHiddenCount} past date{pastHiddenCount === 1 ? ' was' : 's were'} hidden from upcoming reminders
+            (before <strong className="mono">{todayStr}</strong>).
+          </span>
+          {onOpenTithiLookup && (
+            <button
+              type="button"
+              className="link-button-inline"
+              onClick={() => onOpenTithiLookup(selectedDate < todayStr ? selectedDate : schedule[0]?.dateStr)}
+            >
+              <History size={12} /> View historical dates in Tithi Lookup →
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Personalized Dosha-specific Quick Chips */}
       {uniqueDoshas.length > 0 && (
@@ -137,8 +186,22 @@ export function RemedyScheduleCard({
 
       {filtered.length === 0 ? (
         <p className="muted-cell">
-          No matching sacred tithi or remedy days in this window. Try switching to{' '}
-          <strong>All Days</strong> or stepping to the next month/week.
+          No upcoming sacred tithi or remedy days in this window. Try stepping to the next month/week
+          {onOpenTithiLookup ? (
+            <>
+              {' '}or open{' '}
+              <button
+                type="button"
+                className="link-button-inline"
+                onClick={() => onOpenTithiLookup(selectedDate)}
+              >
+                Tithi Lookup
+              </button>{' '}
+              for past dates.
+            </>
+          ) : (
+            '.'
+          )}
         </p>
       ) : (
         <div className="table-scroll">
@@ -245,7 +308,7 @@ export function RemedyScheduleCard({
       <p className="dosha-disclaimer">
         Schedules are computed from your local sunrise/sunset, actual lunar Tithi (elongation),
         Moon Nakshatra transit, and your chart&apos;s active/partial doshas. Click{' '}
-        <strong>.ics</strong> on any row to add a reminder to your phone or desktop calendar.
+        <strong>.ics</strong> on any row to add an upcoming reminder to your calendar.
       </p>
     </div>
   );

@@ -3,6 +3,7 @@ import {
   formatDashaPair,
   formatPlanetAbbr,
   formatPlanetName,
+  formatProfileName,
   formatSignAbbr,
   formatSignName,
 } from './naming';
@@ -30,5 +31,15 @@ describe('Hindi / English astrological naming helper', () => {
     expect(formatSignName(2, 'en')).toBe('Gemini');
     expect(formatSignAbbr(10, 'hi')).toBe('Kum');
     expect(formatSignAbbr(2, 'hi')).toBe('Mit');
+  });
+
+  it('formats profile names in proper Name Case (e.g. mukesh -> Mukesh)', () => {
+    expect(formatProfileName('mukesh')).toBe('Mukesh');
+    expect(formatProfileName('  mukesh   sharma  ')).toBe('Mukesh Sharma');
+    expect(formatProfileName('usha')).toBe('Usha');
+    expect(formatProfileName('alpa')).toBe('Alpa');
+    expect(formatProfileName('manish')).toBe('Manish');
+    expect(formatProfileName('m.k. jain')).toBe('M.K. Jain');
+    expect(formatProfileName('')).toBe('');
   });
 });

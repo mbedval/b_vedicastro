@@ -1,5 +1,7 @@
+import { formatProfileName } from '../astro/naming';
 import type { KundaliChart } from '../astro/types';
 import { useDisplayLang } from '../context/DisplayLangContext';
+import vedicEmblem from '../assets/vedic-kundali-emblem.svg';
 
 interface ChartSummaryProps {
   chart: KundaliChart;
@@ -20,21 +22,29 @@ export function ChartSummary({ chart }: ChartSummaryProps) {
   return (
     <div className="summary-strip">
       <div className="summary-heading">
-        <div>
-          <h2 className="chart-person-name">
-            {chart.input.name.trim() || 'Janma Kundali'}
-          </h2>
-          <p className="chart-meta-line">
-            <span>{chart.input.date} at {chart.input.time}</span>
-            <span className="sep">·</span>
-            <span>{chart.input.placeLabel}</span>
-            <span className="sep">·</span>
-            <span className="mono">{formatCoords(chart.input.latitude, chart.input.longitude)}</span>
-          </p>
-          <p className="chart-meta-sub mono">
-            {utcIso} UTC ({chart.input.timezone}, {chart.utcOffsetLabel}) · JD {chart.julianDayUT.toFixed(4)} ·{' '}
-            {chart.input.nodeType === 'true' ? 'True' : 'Mean'} Nodes
-          </p>
+        <div className="summary-heading-main">
+          <img
+            src={vedicEmblem}
+            alt=""
+            aria-hidden="true"
+            className="summary-emblem no-print"
+          />
+          <div>
+            <h2 className="chart-person-name">
+              {formatProfileName(chart.input.name) || 'Janma Kundali'}
+            </h2>
+            <p className="chart-meta-line">
+              <span>{chart.input.date} at {chart.input.time}</span>
+              <span className="sep">·</span>
+              <span>{chart.input.placeLabel}</span>
+              <span className="sep">·</span>
+              <span className="mono">{formatCoords(chart.input.latitude, chart.input.longitude)}</span>
+            </p>
+            <p className="chart-meta-sub mono">
+              {utcIso} UTC ({chart.input.timezone}, {chart.utcOffsetLabel}) · JD {chart.julianDayUT.toFixed(4)} ·{' '}
+              {chart.input.nodeType === 'true' ? 'True' : 'Mean'} Nodes
+            </p>
+          </div>
         </div>
       </div>
 
